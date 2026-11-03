@@ -1,5 +1,6 @@
 package com.acuteterror233.mite.world.entity.ai.goal;
 
+import com.acuteterror233.mite.interfaces.ItemBurnState;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
@@ -26,6 +27,8 @@ import java.util.List;
  *       both {@link #canUse} and {@link #canContinueToUse}).</li>
  *   <li>Each eat consumes exactly one item from the dropped stack; the item entity is
  *       discarded only when its stack empties.</li>
+ *   <li>Items inside MME's burn fuse are skipped: they are locked out of pickup, and an animal
+ *       eating them would be a way around that lock.</li>
  * </ul>
  */
 public class SeekDroppedFoodGoal extends Goal {
@@ -82,6 +85,7 @@ public class SeekDroppedFoodGoal extends Goal {
     public boolean canContinueToUse() {
         return this.targetItem != null
                 && this.targetItem.isAlive()
+                && !((ItemBurnState) this.targetItem).MME$IsBurning()
                 && this.animal.getAge() == 0
                 && !this.animal.isInLove()
                 && this.animal.isFood(this.targetItem.getItem());
@@ -125,6 +129,10 @@ public class SeekDroppedFoodGoal extends Goal {
      * entity is discarded only when the stack empties.
      */
     private void eat() {
+        if (((ItemBurnState) this.targetItem).MME$IsBurning()) {
+            this.targetItem = null;
+            return;
+        }
         ItemStack stack = this.targetItem.getItem();
         stack.shrink(1);
         if (stack.isEmpty()) {
@@ -142,7 +150,10 @@ public class SeekDroppedFoodGoal extends Goal {
         List<ItemEntity> items = this.animal.level().getEntitiesOfClass(
                 ItemEntity.class,
                 this.animal.getBoundingBox().inflate(SEEK_RANGE),
-                item -> item.isAlive() && !item.getItem().isEmpty() && this.animal.isFood(item.getItem())
+                item -> item.isAlive()
+                        && !item.getItem().isEmpty()
+                        && !((ItemBurnState) item).MME$IsBurning()
+                        && this.animal.isFood(item.getItem())
         );
         ItemEntity nearest = null;
         double nearestDistance = Double.MAX_VALUE;

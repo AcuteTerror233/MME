@@ -26,7 +26,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *
  * <p>State space: each crop gains the custom {@code DISEASE_LEVEL} property (0 healthy,
  * 1 infected, 2 withered) next to the vanilla {@code AGE} (registered in
- * {@code createBlockStateDefinition}, defaulted in the constructor inject). Random ticking is
+ * {@code createBlockStateDefinition}, defaulted in the constructor inject). The disease system is
+ * opt-in per block: a crop only takes part when its state definition actually contains the
+ * property, which holds for every vanilla crop here, for MME's own crops, and for mod crops that
+ * extend {@code createBlockStateDefinition} by calling {@code super}. Mod crops that rebuild the
+ * state definition without calling super (Farmer's Delight's tomato, for instance) keep working
+ * with plain vanilla growth, and are never touched by the disease logic. Random ticking is
  * retained while a crop can still grow <em>or</em> has not fully withered. In {@code randomTick}:
  * healthy crops in bright light (raw brightness ≥ 9) grow with probability
  * {@code 1 / (150 / f + 1)} per tick, where {@code f} is the vanilla growth speed (vanilla divides
@@ -80,15 +85,39 @@ public abstract class CropBlockMixin extends VegetationBlock implements Bonemeal
     }
 
     /**
+     * Whether a crop state carries MME's disease property, i.e. whether the block opted into the
+     * disease system by registering the property in its state definition.
+     *
+     * <p>Cross-mod crops may replace {@code createBlockStateDefinition} without delegating to
+     * {@code super}, so their state space can be built without {@code DISEASE_LEVEL}. Reading or
+     * writing the property on such a state throws {@link IllegalArgumentException}, so every use
+     * site below is guarded by this test.</p>
+     *
+     * @param blockState the crop state to test
+     * @return true when the disease property belongs to the state
+     */
+    @Unique
+    private static boolean hasDisease(BlockState blockState) {
+        return blockState.hasProperty(DISEASE_LEVEL);
+    }
+
+    /**
      * Injected at the tail of the constructor: adds the healthy disease level (0) to the crop's
      * default state next to the vanilla zero age.
+     *
+     * <p>Skipped entirely for crops whose state definition has no {@code DISEASE_LEVEL}: their
+     * vanilla default state is already correct, and forcing the property would crash block
+     * construction — which is how Farmer's Delight's tomato used to take the game down.</p>
      *
      * @param properties vanilla constructor properties
      * @param ci         injection callback (unused; never cancelled)
      */
     @Inject(method = "<init>", at = @At("TAIL"))
     public void init(Properties properties, CallbackInfo ci) {
-        this.registerDefaultState(this.stateDefinition.any().setValue(getAgeProperty(), 0).setValue(DISEASE_LEVEL, 0));
+        if (!hasDisease(this.defaultBlockState())) {
+            return;
+        }
+        this.registerDefaultState(this.defaultBlockState().setValue(getAgeProperty(), 0).setValue(DISEASE_LEVEL, 0));
     }
 
     /**
@@ -110,13 +139,17 @@ public abstract class CropBlockMixin extends VegetationBlock implements Bonemeal
 
     /**
      * Overwrites vanilla {@code isRandomlyTicking}: a crop keeps ticking while it can still grow
-     * or while its disease has not reached the final withered stage (2).
+     * or while its disease has not reached the final withered stage (2). Crops outside the disease
+     * system keep the vanilla rule.
      *
      * @param blockState the crop state being ticked
      * @return whether the crop should receive random ticks
      */
     @Overwrite
     public boolean isRandomlyTicking(BlockState blockState) {
+        if (!hasDisease(blockState)) {
+            return !this.isMaxAge(blockState);
+        }
         return !this.isMaxAge(blockState) || blockState.getValue(DISEASE_LEVEL) != 2;
     }
 
@@ -125,6 +158,10 @@ public abstract class CropBlockMixin extends VegetationBlock implements Bonemeal
      * onset, disease spread to neighboring crops and disease progression. See the class comment
      * for the full probability table.
      *
+     * <p>Growth (and its moon-phase multiplier) applies to every crop; onset, spread and withering
+     * only run for crops that carry the disease property. Crops outside the disease system simply
+     * grow at MME's slowed pace and are never infected.</p>
+     *
      * @param blockState  the crop state being ticked
      * @param serverLevel the server level (consulted for light, moon phase and neighbor states)
      * @param blockPos    the crop position
@@ -132,7 +169,8 @@ public abstract class CropBlockMixin extends VegetationBlock implements Bonemeal
      */
     @Overwrite
     public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        int diseaseLevel = blockState.getValue(DISEASE_LEVEL);
+        boolean diseased = hasDisease(blockState);
+        int diseaseLevel = diseased ? blockState.getValue(DISEASE_LEVEL) : 0;
         SpecialMoonPhase dimensionValue = serverLevel.environmentAttributes().getDimensionValue(MMEEnvironmentAttributes.SPECIAL_MOON_PHASE);
         if (serverLevel.getRawBrightness(blockPos, 0) >= 9 && diseaseLevel == 0) {
             // Healthy crop in bright light: advance age with the moon-phase growth multiplier.
@@ -150,14 +188,16 @@ public abstract class CropBlockMixin extends VegetationBlock implements Bonemeal
                 }
             }
             // Disease onset: 1/5000 normally, 1/500 during a blood moon; blue moon grants immunity.
-            int dlProbability = 5000;
-            if (dimensionValue == SpecialMoonPhase.BLOOD_MOON) {
-                dlProbability -= 4500;
+            if (diseased) {
+                int dlProbability = 5000;
+                if (dimensionValue == SpecialMoonPhase.BLOOD_MOON) {
+                    dlProbability -= 4500;
+                }
+                if (randomSource.nextInt(dlProbability) == 0 && !dimensionValue.equals(SpecialMoonPhase.BLUE_MOON)) {
+                    serverLevel.setBlock(blockPos, blockState.setValue(DISEASE_LEVEL, 1), 2);
+                }
             }
-            if (randomSource.nextInt(dlProbability) == 0 && !dimensionValue.equals(SpecialMoonPhase.BLUE_MOON)) {
-                serverLevel.setBlock(blockPos, blockState.setValue(DISEASE_LEVEL, 1), 2);
-            }
-        }else {
+        } else if (diseased) {
             // Dark or infected crop: no growth — spread infection to the 7 surrounding crops
             // (1/5 each) and advance own disease toward the withered stage (1/10).
             BlockPos[] around = new BlockPos[]{blockPos.east(), blockPos.east().north(), blockPos.north(), blockPos.north().west(), blockPos.west(), blockPos.west().south(), blockPos.south().east()};

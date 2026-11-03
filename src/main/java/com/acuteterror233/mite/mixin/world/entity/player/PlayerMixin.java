@@ -6,8 +6,10 @@ import com.acuteterror233.mite.world.effect.curse.CurseLogic;
 import com.acuteterror233.mite.world.effect.curse.CurseState;
 import com.acuteterror233.mite.world.effect.curse.MMECurses;
 import com.acuteterror233.mite.world.player.PlayerLevelScaling;
+import com.google.common.math.IntMath;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -29,6 +31,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -80,6 +83,8 @@ public abstract class PlayerMixin extends Avatar implements CurseCap {
     @Shadow
     public int experienceLevel;
     @Shadow
+    public float experienceProgress;
+    @Shadow
     public abstract FoodData getFoodData();
     @Shadow
     public abstract void causeFoodExhaustion(float amount);
@@ -87,6 +92,8 @@ public abstract class PlayerMixin extends Avatar implements CurseCap {
     protected int enchantmentSeed;
     @Shadow
     public int totalExperience;
+    @Shadow
+    private int lastLevelUpTime;
 
     /**
      * Substitutes the shield-disable duration: if the attacking entity defines none
@@ -115,10 +122,63 @@ public abstract class PlayerMixin extends Avatar implements CurseCap {
         );
     }
 
-    /** Triples the experience required for each level-up. */
+    /**
+     * Triples the experience required for each level-up, and swaps in the flat debt cost while the
+     * level is negative: the vanilla curve ({@code 7 + level * 2}) turns negative below level -4,
+     * which would invert progress arithmetic.
+     *
+     * @param cir the vanilla result
+     */
     @Inject(method = "getXpNeededForNextLevel", at = @At("RETURN"), cancellable = true)
     public void getXpNeededForNextLevel(CallbackInfoReturnable<Integer> cir) {
+        if (this.experienceLevel < 0) {
+            cir.setReturnValue(PlayerLevelScaling.NEGATIVE_LEVEL_XP);
+            return;
+        }
         cir.setReturnValue(cir.getReturnValue() * 3);
+    }
+
+    /**
+     * @author AcuteTerror233
+     * @reason Negative levels are part of the progression: the level is clamped to
+     * {@link PlayerLevelScaling#LEVEL_FLOOR} instead of being reset. Vanilla wipes level, progress
+     * and total experience as soon as the level would go below zero, which makes the debt
+     * unrepresentable. Progress stays at zero while the level is negative, so the experience bar
+     * reads as empty and the level itself carries the debt.
+     */
+    @Overwrite
+    public void giveExperienceLevels(int levels) {
+        this.experienceLevel = IntMath.saturatedAdd(this.experienceLevel, levels);
+        if (this.experienceLevel < PlayerLevelScaling.LEVEL_FLOOR) {
+            this.experienceLevel = PlayerLevelScaling.LEVEL_FLOOR;
+        }
+        if (this.experienceLevel < 0) {
+            this.experienceProgress = 0.0F;
+        }
+        if (levels > 0 && this.experienceLevel % 5 == 0
+                && (float) this.lastLevelUpTime < (float) this.tickCount - 100.0F) {
+            float volume = this.experienceLevel > 30 ? 1.0F : (float) this.experienceLevel / 30.0F;
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.PLAYER_LEVELUP, this.getSoundSource(), volume * 0.75F, 1.0F);
+            this.lastLevelUpTime = this.tickCount;
+        }
+    }
+
+    /**
+     * Lowers the floor of the total-experience accumulator so a negative level can carry its debt.
+     * {@code ExperienceSynchronizer} rebuilds the level from this value every tick, so leaving the
+     * vanilla zero floor in place would snap the player back to level 0 on the very next tick.
+     *
+     * @param floor the vanilla lower bound (0)
+     * @return the lowest total experience reachable at {@link PlayerLevelScaling#LEVEL_FLOOR}
+     */
+    @ModifyArg(
+            method = "giveExperiencePoints",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"),
+            index = 1
+    )
+    private int mme$experienceTotalFloor(int floor) {
+        return PlayerLevelScaling.LEVEL_FLOOR * PlayerLevelScaling.NEGATIVE_LEVEL_XP;
     }
 
     /** Applies the level-scaled max health cap every tick. */

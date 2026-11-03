@@ -3,9 +3,12 @@ package com.acuteterror233.mite.mixin.client.gui;
 import com.acuteterror233.mite.MME;
 import com.acuteterror233.mite.interfaces.FoodDataExtension;
 import com.acuteterror233.mite.world.food.FoodNutrition;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.contextualbar.ContextualBar;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
@@ -97,6 +100,32 @@ public abstract class GuiMixin {
     private Minecraft minecraft;
     @Unique
     private BlockState blockState = Blocks.NETHER_PORTAL.defaultBlockState();
+    /**
+     * Renders the level number for the levels vanilla never draws: zero and every debt level.
+     *
+     * <p>{@code Hud.extractRenderState} guards the vanilla call with {@code experienceLevel > 0}, so
+     * those levels would show an empty bar and no number at all. Rather than rewriting the guard,
+     * this hook runs at the very end of the HUD pass and simply calls the vanilla renderer for the
+     * skipped levels, which keeps the position, centering and outline identical. The color itself
+     * comes from {@code ContextualBarMixin}, so positive levels (drawn by vanilla, untouched) and
+     * non-positive ones share one code path.</p>
+     *
+     * @param graphics     HUD graphics extractor
+     * @param deltaTracker partial tick tracker (unused)
+     * @param ci           callback info
+     */
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
+    private void mme$drawNonPositiveLevel(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        LocalPlayer player = this.minecraft.player;
+        if (player == null || player.experienceLevel > 0) {
+            return;
+        }
+        if (this.minecraft.gameMode == null || !this.minecraft.gameMode.hasExperience()) {
+            return;
+        }
+        ContextualBar.extractExperienceLevel(graphics, this.minecraft.font, player.experienceLevel);
+    }
+
     /**
      * {@code @ModifyConstant} hook for {@code extractFood}: replaces the vanilla food-row icon
      * count with {@code maxFoodLevel / 2} (two food points per icon) so the HUD scales with

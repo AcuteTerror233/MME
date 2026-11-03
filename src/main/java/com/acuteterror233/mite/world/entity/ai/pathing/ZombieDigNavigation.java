@@ -9,6 +9,8 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -56,6 +58,70 @@ public class ZombieDigNavigation extends GroundPathNavigation {
 
     public ZombieDigNavigation(Mob mob, Level level) {
         super(mob, level);
+    }
+
+    /**
+     * Neighbourhood searched when the target's own cell has no floor under it, nearest first:
+     * the four orthogonal neighbours, then the four diagonals.
+     */
+    private static final int[][] GOAL_OFFSETS = {
+            {0, -1}, {0, 1}, {-1, 0}, {1, 0},
+            {-1, -1}, {-1, 1}, {1, -1}, {1, 1}
+    };
+
+    /**
+     * Builds the path toward a standable cell instead of the raw {@code blockPosition} of the
+     * target entity.
+     *
+     * <p>A player standing on the very edge of a block reports the cell their hitbox overlaps but
+     * that has nothing under it. Vanilla then asks for a path to a cell no mob can stand on, and
+     * the search settles for the closest reachable cell — straight below the player — even when a
+     * proper route exists. When the target cell cannot be stood on, the nearest standable cell of
+     * its 3x3 neighbourhood is used instead. If all nine lack a floor the raw target is kept, so
+     * the behaviour degrades to vanilla rather than failing outright.</p>
+     *
+     * @param entity   the entity being walked to
+     * @param accuracy the path accuracy passed to the search
+     * @return the path, or {@code null} when none was found
+     */
+    @Override
+    public Path createPath(Entity entity, int accuracy) {
+        return super.createPath(resolveGoal(entity.blockPosition()), accuracy);
+    }
+
+    /**
+     * @param center the target cell
+     * @return {@code center} when it can be stood on, otherwise the nearest standable cell of its
+     *         3x3 neighbourhood, otherwise {@code center} unchanged
+     */
+    private BlockPos resolveGoal(BlockPos center) {
+        if (isStandable(center)) {
+            return center;
+        }
+        for (int[] offset : GOAL_OFFSETS) {
+            BlockPos candidate = center.offset(offset[0], 0, offset[1]);
+            if (isStandable(candidate)) {
+                return candidate;
+            }
+        }
+        return center;
+    }
+
+    /**
+     * Whether a mob can stand in {@code pos}: the cell itself is walkable or open, and the cell
+     * below it has a collision shape so there is something to stand on (slabs and stairs count,
+     * which is why this tests the shape rather than {@code isSolid}).
+     *
+     * @param pos the cell to test
+     * @return true when the cell is a usable standing spot
+     */
+    private boolean isStandable(BlockPos pos) {
+        BlockPos below = pos.below();
+        if (this.level.getBlockState(below).getCollisionShape(this.level, below).isEmpty()) {
+            return false;
+        }
+        PathType type = WalkNodeEvaluator.getPathTypeFromState(this.level, pos);
+        return type == PathType.OPEN || type == PathType.WALKABLE;
     }
 
     @Override

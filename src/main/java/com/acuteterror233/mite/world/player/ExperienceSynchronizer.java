@@ -8,6 +8,11 @@ import net.minecraft.server.level.ServerPlayer;
  * which representation changed and rebuilds the other one from it: level/progress win when either
  * changed, otherwise a change in total XP recomputes level and progress. It is ticked by
  * {@code ServerPlayerMixin.doTick} before the vanilla player tick.
+ *
+ * <p>Negative levels are carried as a flat debt: every level below zero costs
+ * {@link PlayerLevelScaling#NEGATIVE_LEVEL_XP} points, so {@code level * 7} is the total XP of a
+ * debt and {@code total / 7} rebuilds it. Progress is always zero while the level is negative,
+ * mirroring {@code Player.giveExperienceLevels}.</p>
  */
 public class ExperienceSynchronizer {
     private final ServerPlayer player;
@@ -52,6 +57,11 @@ public class ExperienceSynchronizer {
 
     /** Recomputes totalExperience from level and progress (authoritative when level/progress changed). */
     private void syncToTotal(int level, float progress) {
+        if (level < 0) {
+            // Debt: each negative level is worth the same flat cost, so it maps straight onto XP
+            this.player.totalExperience = level * PlayerLevelScaling.NEGATIVE_LEVEL_XP;
+            return;
+        }
         int total = 0;
         for (int i = 0; i < level; i++) {
             total += getXpNeededForLevel(i);
@@ -61,6 +71,13 @@ public class ExperienceSynchronizer {
     }
 
     private void syncFromTotal(int total) {
+        if (total < 0) {
+            // Division truncates towards zero, so -10 lands on level -1 with 3 points left unpaid
+            this.player.experienceLevel = Math.max(total / PlayerLevelScaling.NEGATIVE_LEVEL_XP,
+                    PlayerLevelScaling.LEVEL_FLOOR);
+            this.player.experienceProgress = 0.0F;
+            return;
+        }
         int remaining = total;
         int level = 0;
         while (true) {
@@ -83,6 +100,9 @@ public class ExperienceSynchronizer {
      * 37+5*(level-15) (15-29), 112+9*(level-30) (30+), then multiplied by 3.
      */
     private int getXpNeededForLevel(int level) {
+        if (level < 0) {
+            return PlayerLevelScaling.NEGATIVE_LEVEL_XP;
+        }
         int total;
         if (level >= 30) {
             total = 112 + (level - 30) * 9;

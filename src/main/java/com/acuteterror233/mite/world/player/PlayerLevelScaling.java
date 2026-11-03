@@ -19,6 +19,10 @@ import net.minecraft.world.entity.player.Player;
  *   <li>Attack damage: {@value #ATTACK_DAMAGE_PER_LEVEL_PERCENT}% per level, x1.35 at level 35.</li>
  * </ul>
  *
+ * <p>Levels can also go negative, down to {@link #LEVEL_FLOOR}: a negative level grants no bonus
+ * (the level is clamped to zero before scaling, so the multipliers stop at x1.0) and blocks every
+ * level-gated interaction such as enchanting and anvil work.</p>
+ *
  * <p>Attack damage deliberately scales at half the mining rate: the MITE damage curve is very
  * compressed (bare fist 1.0, netherite sword about 9), so +1%/level already reads as a real gain
  * on a late-game weapon, while mining is 11.7x slower than vanilla and can absorb a larger bonus
@@ -27,6 +31,16 @@ import net.minecraft.world.entity.player.Player;
 public final class PlayerLevelScaling {
     /** Highest level that still grants bonuses; matches the max health/hunger cap (20 HP). */
     public static final int LEVEL_CAP = 35;
+
+    /** Lowest level a player can fall to. */
+    public static final int LEVEL_FLOOR = -40;
+
+    /**
+     * Experience needed to climb out of any negative level, in points. The vanilla curve
+     * ({@code 7 + level * 2}) turns negative below level -4, so negative levels use this flat
+     * cost instead.
+     */
+    public static final int NEGATIVE_LEVEL_XP = 7;
 
     /** Mining speed bonus per level, in percent (2 -> +70% at the level cap). */
     public static final int MINING_SPEED_PER_LEVEL_PERCENT = 2;

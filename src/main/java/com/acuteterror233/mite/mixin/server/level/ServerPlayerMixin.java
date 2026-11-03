@@ -4,11 +4,13 @@ import com.acuteterror233.mite.world.effect.curse.CurseCap;
 import com.acuteterror233.mite.world.effect.curse.CurseLogic;
 import com.acuteterror233.mite.world.effect.curse.CurseState;
 import com.acuteterror233.mite.world.player.ExperienceSynchronizer;
+import com.acuteterror233.mite.world.player.PlayerLevelScaling;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -38,6 +40,10 @@ public abstract class ServerPlayerMixin extends Player {
     @Unique
     private final ExperienceSynchronizer mme$experienceSynchronizer = new ExperienceSynchronizer((ServerPlayer) (Object) this);
 
+    /** Experience level held when {@code die} started, before anything else touched it. */
+    @Unique
+    private int mme$levelBeforeDeath;
+
     public ServerPlayerMixin(Level level, GameProfile gameProfile) {
         super(level, gameProfile);
     }
@@ -65,5 +71,39 @@ public abstract class ServerPlayerMixin extends Player {
             }
         }
         this.foodData.MME$SetFoodNutrition(that.getFoodData().MME$GetFoodNutrition());
+    }
+
+    /**
+     * Records the level as {@code die} starts, so the decay below does not have to guess whether
+     * vanilla zeroed anything in between.
+     *
+     * @param source the killing damage source
+     * @param ci     injection callback
+     */
+    @Inject(method = "die", at = @At("HEAD"))
+    private void mme$captureLevelOnDeath(DamageSource source, CallbackInfo ci) {
+        this.mme$levelBeforeDeath = this.experienceLevel;
+    }
+
+    /**
+     * Charges one level for dying while already at or below zero, down to
+     * {@link PlayerLevelScaling#LEVEL_FLOOR}.
+     *
+     * <p>Dying with a positive level is left to vanilla: the level is kept and only the experience
+     * reward drops, so debt can only ever come from dying again and again at zero. The debt is
+     * mirrored into {@code totalExperience} as {@code level * NEGATIVE_LEVEL_XP} so
+     * {@code ExperienceSynchronizer} stays consistent on the next tick.</p>
+     *
+     * @param source the killing damage source
+     * @param ci     injection callback
+     */
+    @Inject(method = "die", at = @At("TAIL"))
+    private void mme$decayLevelOnDeath(DamageSource source, CallbackInfo ci) {
+        if (this.mme$levelBeforeDeath > 0) {
+            return;
+        }
+        this.experienceLevel = Math.max(this.mme$levelBeforeDeath - 1, PlayerLevelScaling.LEVEL_FLOOR);
+        this.experienceProgress = 0.0F;
+        this.totalExperience = this.experienceLevel * PlayerLevelScaling.NEGATIVE_LEVEL_XP;
     }
 }

@@ -1,5 +1,6 @@
 package com.acuteterror233.mite.mixin.world.entity;
 
+import com.acuteterror233.mite.interfaces.BurningDeathDrop;
 import com.acuteterror233.mite.world.attribute.MMEEnvironmentAttributes;
 import com.acuteterror233.mite.world.effect.curse.CurseCap;
 import com.acuteterror233.mite.world.effect.curse.CurseLogic;
@@ -20,6 +21,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
@@ -29,6 +31,7 @@ import net.minecraft.world.waypoints.WaypointTransmitter;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -51,7 +54,8 @@ import java.util.function.Consumer;
  * a dying witch inflicted. A {@code hurtServer} redirect excludes lava from one damage-tag test.</p>
  */
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin extends Entity implements Attackable, WaypointTransmitter{
+public abstract class LivingEntityMixin extends Entity
+        implements Attackable, WaypointTransmitter, BurningDeathDrop {
     public LivingEntityMixin(EntityType<?> type, Level level) {
         super(type, level);
     }
@@ -108,6 +112,38 @@ public abstract class LivingEntityMixin extends Entity implements Attackable, Wa
     }
 
     /** Killing a witch lifts every curse it inflicted. */
+    /** Whether this entity died while burning; read by {@code EntityMixin} when drops spawn. */
+    @Unique
+    private boolean mme$diedBurning;
+
+    @Override
+    public boolean MME$DiedBurning() {
+        return this.mme$diedBurning;
+    }
+
+    /**
+     * Records that the death happened in fire, so every item this mob drops is spawned already
+     * burning.
+     *
+     * <p>Uses the same signal vanilla uses to convert meat into cooked meat: the damage type is a
+     * fire type, or the entity was still on fire when it died. Players are skipped — their whole
+     * inventory would otherwise spawn on fire, and the pickup lock that comes with it would strip
+     * them of everything they own.</p>
+     *
+     * <p>Captured at HEAD rather than at the drop sites because the flag has to be in place before
+     * {@code dropAllDeathLoot} runs, and because the loot table roll itself can spawn items.</p>
+     *
+     * @param source the killing damage source
+     * @param ci     injection callback
+     */
+    @Inject(method = "die", at = @At("HEAD"))
+    private void mme$captureBurningDeath(DamageSource source, CallbackInfo ci) {
+        if ((Object) this instanceof Player) {
+            return;
+        }
+        this.mme$diedBurning = source.is(DamageTypeTags.IS_FIRE) || this.isOnFire();
+    }
+
     @Inject(method = "die", at = @At("TAIL"))
     private void mme$witchDeathLiftsCurses(DamageSource source, CallbackInfo ci) {
         if ((Object) this instanceof Witch witch) {

@@ -9,6 +9,7 @@
     "MouseHandlerMixin",
     "data.BlockModelGeneratorsMixin",
     "data.ItemModelGeneratorsMixin",
+    "gui.ContextualBarMixin",
     "gui.GuiMixin",
     "gui.HudHotbarMixin",
     "gui.screen.ingame.CraftingScreenMixin",
