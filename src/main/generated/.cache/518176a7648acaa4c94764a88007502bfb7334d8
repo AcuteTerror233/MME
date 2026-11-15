@@ -1,4 +1,4 @@
-// 26.3	-999999999-01-01T00:00:00	Might Makes Everything/Block Loot Tables
+// 26.4-snapshot-8	-999999999-01-01T00:00:00	Might Makes Everything/Block Loot Tables
 73d4872527a834d300fb1accd76c424a57b17a2d data/minecraft/loot_table/blocks/acacia_leaves.json
 39e01b55be6d1e25aa0f2d17ea07da02089d6945 data/minecraft/loot_table/blocks/acacia_log.json
 f4c087ba5b06c44625e458fa476cfe3101a8c1bb data/minecraft/loot_table/blocks/acacia_wood.json

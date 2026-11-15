@@ -1,7 +1,6 @@
 package com.acuteterror233.mite.mixin.client.gui;
 
 import com.acuteterror233.mite.hotkey.MMEAutoModes;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,7 +24,7 @@ public abstract class HudHotbarMixin {
     private static final int MME$OUTLINE = 0xFF00FF00;
 
     @Inject(method = "extractItemHotbar", at = @At("TAIL"))
-    private void mme$highlightAutoModeSlot(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void mme$highlightAutoModeSlot(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         int slot = MMEAutoModes.highlightSlot();
         if (slot < 0) {
             return;

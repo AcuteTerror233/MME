@@ -14,7 +14,9 @@
     "gui.HudHotbarMixin",
     "gui.screen.ingame.CraftingScreenMixin",
     "gui.screen.ingame.InventoryScreenMixin",
-    "player.LocalPlayerMixin"
+    "gui.screen.ingame.SlotWidgetMixin",
+    "player.LocalPlayerMixin",
+    "renderer.EntityRenderersMixin"
   ],
   "injectors": {
     "defaultRequire": 1

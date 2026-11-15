@@ -3,14 +3,19 @@ package com.acuteterror233.mite.mixin.world.entity.animal;
 import com.acuteterror233.mite.item.MMEItems;
 import com.acuteterror233.mite.registry.tag.MMEEntityTypeTags;
 import com.acuteterror233.mite.world.entity.ai.goal.SeekDroppedFoodGoal;
+import com.acuteterror233.mite.world.entity.ai.sickness.SicknessAttach;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessCap;
+import com.acuteterror233.mite.world.entity.ai.sickness.SicknessRules;
 import com.acuteterror233.mite.world.entity.animal.MMEPanicCooldown;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.animal.feline.Ocelot;
 import net.minecraft.world.entity.animal.fox.Fox;
@@ -25,6 +30,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
@@ -126,6 +132,26 @@ public abstract class AnimalMixin extends AgeableMob implements MMEPanicCooldown
             return Mth.randomBetweenInclusive(this.random, 12000, 18000);
         }
         return Mth.randomBetweenInclusive(this.random, 24000, 36000);
+    }
+
+    /**
+     * Shift + empty hand inspects the animal instead of interacting with it: the action bar
+     * shows whether it is sick and the four need readings, so a keeper can see why an animal
+     * is wasting away instead of guessing from the smoke particles.
+     */
+    @Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
+    protected void mme$inspectSickness(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+        if (!player.isSecondaryUseActive() || !player.getItemInHand(hand).isEmpty()) {
+            return;
+        }
+        if (!((Object) this instanceof SicknessCap cap)) {
+            return;
+        }
+        if (this.level() instanceof ServerLevel) {
+            player.sendOverlayMessage(
+                    SicknessAttach.describe((Animal) (Object) this, cap.mme$sicknessState(), SicknessRules.get()));
+        }
+        cir.setReturnValue(InteractionResult.SUCCESS);
     }
 
     /**

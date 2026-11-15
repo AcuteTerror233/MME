@@ -1,8 +1,10 @@
 package com.acuteterror233.mite.world.entity.ai.goal;
 
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.BlockGetter;
@@ -10,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -27,13 +30,36 @@ public class DestroyTorchGoal extends RemoveBlockGoal {
     /** Stone-hit sound while gnawing at the torch. */
     @Override
     public void playDestroyProgressSound(LevelAccessor levelAccessor, BlockPos blockPos) {
-        levelAccessor.playSound(null, blockPos, SoundEvents.STONE_HIT, SoundSource.HOSTILE, 0.5F, 0.9F + mob.getRandom().nextFloat() * 0.2F);
+        playStoneSound(levelAccessor, blockPos, true, SoundSource.HOSTILE, 0.5F,
+                0.9F + mob.getRandom().nextFloat() * 0.2F);
     }
 
     /** Stone-break sound when the torch is removed. */
     @Override
     public void playBreakSound(Level level, BlockPos blockPos) {
-        level.playSound(null, blockPos, SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+        playStoneSound(level, blockPos, false, SoundSource.BLOCKS, 0.7F,
+                0.9F + level.getRandom().nextFloat() * 0.2F);
+    }
+
+    /**
+     * Plays vanilla's stone hit or break sound.
+     *
+     * <p>26.4 moved block sounds out of flat {@code SoundEvents} constants and into the
+     * {@code BlockSoundSet} registry, so the stone set is resolved from a stone block state instead
+     * of a constant. Volume, pitch and sound source are the same as before the port.</p>
+     *
+     * @param level  the level to play in
+     * @param pos    the block position to play at
+     * @param hit    true for the hit sound, false for the break sound
+     * @param source the sound source
+     * @param volume the volume
+     * @param pitch  the pitch
+     */
+    private static void playStoneSound(LevelAccessor level, BlockPos pos, boolean hit, SoundSource source,
+                                       float volume, float pitch) {
+        BlockSoundSet set = Blocks.STONE.defaultBlockState().getSounds(level);
+        Optional<Holder<SoundEvent>> sound = hit ? set.hitSound() : set.breakSound();
+        sound.ifPresent(holder -> level.playSound(null, pos, holder.value(), source, volume, pitch));
     }
 
     /** Accepts any torch variant (standing/wall, normal/soul) with 2 blocks of clear air above it. */

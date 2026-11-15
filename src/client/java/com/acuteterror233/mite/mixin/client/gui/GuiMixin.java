@@ -3,13 +3,12 @@ package com.acuteterror233.mite.mixin.client.gui;
 import com.acuteterror233.mite.MME;
 import com.acuteterror233.mite.interfaces.FoodDataExtension;
 import com.acuteterror233.mite.world.food.FoodNutrition;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.contextualbar.ContextualBar;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -110,12 +109,11 @@ public abstract class GuiMixin {
      * comes from {@code ContextualBarMixin}, so positive levels (drawn by vanilla, untouched) and
      * non-positive ones share one code path.</p>
      *
-     * @param graphics     HUD graphics extractor
-     * @param deltaTracker partial tick tracker (unused)
-     * @param ci           callback info
+     * @param graphics HUD graphics extractor
+     * @param ci       callback info
      */
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void mme$drawNonPositiveLevel(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void mme$drawNonPositiveLevel(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         LocalPlayer player = this.minecraft.player;
         if (player == null || player.experienceLevel > 0) {
             return;
@@ -215,7 +213,7 @@ public abstract class GuiMixin {
      */
     @Unique
     private void mme$blitIcon(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, sprite, x, y, 0.0F, 0.0F,
+        graphics.blit(GuiPipeline.TEXTURED, sprite, x, y, 0.0F, 0.0F,
                 NUTRITION_ICON_SIZE, NUTRITION_ICON_SIZE,
                 NUTRITION_TEXTURE_SIZE, NUTRITION_TEXTURE_SIZE);
     }
@@ -243,6 +241,6 @@ public abstract class GuiMixin {
             this.blockState = this.minecraft.level.getBlockState(this.minecraft.player.blockPosition().above());
         }
         TextureAtlasSprite textureAtlasSprite = this.minecraft.getModelManager().getBlockStateModelSet().getParticleMaterial(this.blockState).sprite();
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, textureAtlasSprite, 0, 0, guiGraphics.guiWidth(), guiGraphics.guiHeight(), i);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, textureAtlasSprite, 0, 0, guiGraphics.guiWidth(), guiGraphics.guiHeight(), i);
     }
 }

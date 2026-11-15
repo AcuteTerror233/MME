@@ -1,6 +1,7 @@
 package com.acuteterror233.mite.world.entity.ai.goal;
 
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessCap;
+import com.acuteterror233.mite.world.entity.ai.sickness.SicknessClock;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessRules;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessState;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessType;
@@ -33,7 +34,7 @@ public class GrazeGoal extends MoveToBlockGoal {
      * @param kind   which blocks this animal eats
      */
     public GrazeGoal(Animal animal, SicknessRules rules, SicknessRules.GrassKind kind) {
-        super(animal, rules.needGoalSpeed, 8, 4);
+        super(animal, rules.needGoalSpeed, rules.grassSearchRange, 4);
         this.animal = animal;
         this.rules = rules;
         this.kind = kind;
@@ -43,8 +44,16 @@ public class GrazeGoal extends MoveToBlockGoal {
     public boolean canUse() {
         this.eaten = false;
         SicknessState state = ((SicknessCap) animal).mme$sicknessState();
-        long now = animal.level().getOverworldClockTime();
-        if (now < state.grazeUntil || state.progress[SicknessType.GRASS.ordinal()] < rules.goalTriggerThreshold) {
+        long now = SicknessClock.now(animal.level());
+        int hunger = state.progress[SicknessType.GRASS.ordinal()];
+        if (now < state.grazeUntil || hunger < rules.goalTriggerThreshold) {
+            return false;
+        }
+        // Thirst and hunger share priority 3 and both drive movement, so only the more urgent need
+        // may run. Ties alternate per check window with the drink goal, so neither need can be
+        // starved forever when both are maxed out.
+        boolean thirstTurn = ((now / Math.max(1, rules.checkIntervalTicks)) & 1L) == 0L;
+        if (hunger < state.progress[SicknessType.WATER.ordinal()] || (hunger == state.progress[SicknessType.WATER.ordinal()] && thirstTurn)) {
             return false;
         }
         return super.canUse();
@@ -64,18 +73,26 @@ public class GrazeGoal extends MoveToBlockGoal {
         super.tick();
         if (!this.eaten && this.isReachedTarget()) {
             this.eaten = true;
-            eatTargetBlock();
+            if (!eatTargetBlock()) {
+                // The target was eaten by another animal or changed underneath us: end this run
+                // instead of idling on a dead target until the goal's own timeout.
+                this.stop();
+            }
         }
     }
 
-    /** Consumes the target block and quenches the grazing need. */
-    private void eatTargetBlock() {
+    /**
+     * Consumes the target block and quenches the grazing need.
+     *
+     * @return whether a block was actually eaten
+     */
+    private boolean eatTargetBlock() {
         Level level = animal.level();
         BlockPos pos = this.blockPos;
         BlockState state = level.getBlockState(pos);
         if (kind == SicknessRules.GrassKind.GRASS_BLOCK) {
             if (!state.is(Blocks.GRASS_BLOCK)) {
-                return;
+                return false;
             }
             level.setBlock(pos, Blocks.DIRT.defaultBlockState(), 3);
         } else {
@@ -89,13 +106,14 @@ public class GrazeGoal extends MoveToBlockGoal {
                     level.setBlock(other, Blocks.AIR.defaultBlockState(), 3);
                 }
             } else {
-                return;
+                return false;
             }
         }
         ((SicknessCap) animal).mme$sicknessState().grazeUntil =
-                level.getOverworldClockTime() + rules.grazeQuenchTicks;
+                SicknessClock.now(level) + rules.grazeQuenchTicks;
         level.playSound(null, animal.getX(), animal.getY(), animal.getZ(),
                 SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+        return true;
     }
 
     @Override

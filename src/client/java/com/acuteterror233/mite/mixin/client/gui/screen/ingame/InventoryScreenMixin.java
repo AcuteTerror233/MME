@@ -6,7 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -37,30 +37,15 @@ public abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<Inve
      * Draws the timed-crafting progress bar (up to 18 px wide) at the crafting grid's right
      * side, after the vanilla background extraction finishes.
      *
-     * @param context     screen graphics extractor
-     * @param mouseX      mouse x position
-     * @param mouseY      mouse y position
-     * @param deltaTicks  partial tick time
+     * @param context screen graphics extractor
      */
     @Inject(method = "extractBackground", at = @At("RETURN"))
-    protected void renderBg(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
+    protected void renderBg(GuiGraphicsExtractor context, CallbackInfo ci) {
         int x = this.leftPos;
         int y = this.topPos;
         double v = this.menu.MME$GetCraftingTime();
         int l = (int) (v * 18);
-        context.blitSprite(RenderPipelines.GUI_TEXTURED, CRAFTING_PROGRESS_TEXTURE, 18, 15, 0, 0, x + 135, y + 28, l, 15);
+        context.blitSprite(GuiPipeline.TEXTURED, CRAFTING_PROGRESS_TEXTURE, 18, 15, 0, 0, x + 135, y + 28, l, 15);
     }
 
-    /**
-     * Appends the "not allowed to craft" warning while the hovered slot is the timed-crafting
-     * result slot and the menu currently rejects crafting.
-     */
-    @Override
-    protected @NotNull List<Component> getTooltipFromContainerItem(ItemStack itemStack) {
-        List<Component> list = getTooltipFromItem(this.minecraft, itemStack);
-        if (this.hoveredSlot instanceof TimedCraftingResultSlot && !this.menu.MME$IsAllowCrafting()){
-            list.add(Component.translatable("mme.craftingTable.noAllowedCrafting"));
-        }
-        return list;
-    }
 }

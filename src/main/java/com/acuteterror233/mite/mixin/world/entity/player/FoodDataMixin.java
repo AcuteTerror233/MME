@@ -144,8 +144,8 @@ public abstract class FoodDataMixin implements FoodDataExtension {
      */
     @Overwrite
     private void add(int nutrition, float saturation) {
-        this.foodLevel = Mth.clamp(nutrition + this.foodLevel, 0, maxFoodLevel);
-        this.saturationLevel = Mth.clamp(saturation + this.saturationLevel, 0.0F, (float) this.foodLevel);
+        this.foodLevel = Math.clamp(nutrition + this.foodLevel, 0, maxFoodLevel);
+        this.saturationLevel = Math.clamp(saturation + this.saturationLevel, 0.0F, (float) this.foodLevel);
     }
 
     /**

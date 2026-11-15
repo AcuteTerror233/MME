@@ -14,6 +14,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
@@ -49,20 +50,20 @@ public class InvisibleStalker extends Zombie {
 
     /** Fully silent: no ambient sound. */
     @Override
-    protected @NotNull SoundEvent getAmbientSound() {
-        return SoundEvents.EMPTY;
+    protected @Nullable SoundEvent getAmbientSound() {
+        return null;
     }
 
     /** Fully silent: no hurt sound. */
     @Override
-    protected @NotNull SoundEvent getHurtSound(DamageSource damageSource) {
-        return SoundEvents.EMPTY;
+    protected @Nullable SoundEvent getHurtSound(DamageSource damageSource) {
+        return null;
     }
 
     /** Fully silent: no death sound. */
     @Override
-    protected @NotNull SoundEvent getDeathSound() {
-        return SoundEvents.EMPTY;
+    protected @Nullable SoundEvent getDeathSound() {
+        return null;
     }
 
     /** Damage immunity: damage from living attackers with non-silver, unenchanted weapons is ignored. */

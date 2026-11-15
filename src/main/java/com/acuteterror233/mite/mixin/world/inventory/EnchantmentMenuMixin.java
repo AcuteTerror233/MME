@@ -1,10 +1,12 @@
 package com.acuteterror233.mite.mixin.world.inventory;
 
+import com.acuteterror233.mite.MME;
 import com.acuteterror233.mite.interfaces.EnchantmentMenuExtension;
 import com.acuteterror233.mite.registry.EnchantedUpgradeRegistry;
 import com.acuteterror233.mite.registry.tag.MMEBlockTags;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
@@ -93,7 +95,7 @@ public abstract class EnchantmentMenuMixin extends AbstractContainerMenu impleme
     }
 
     @Shadow
-    protected abstract List<EnchantmentInstance> getEnchantmentList(RegistryAccess registryAccess, ItemStack stack, int button, int cost);
+    protected abstract List<EnchantmentInstance> getEnchantmentList(HolderGetter.Provider registryLookup, ItemStack stack, int button, int cost);
 
     /** Duck interface: raises/lowers the per-instance power cap (vanilla table 20, emerald table 10, default 15). */
     @Override
@@ -235,7 +237,7 @@ public abstract class EnchantmentMenuMixin extends AbstractContainerMenu impleme
             });
             return true;
         } else {
-            Util.logAndPauseIfInIde(player.getPlainTextName() + " pressed invalid button id: " + buttonId);
+            MME.LOGGER.warn("{} pressed invalid button id: {}", player.getPlainTextName(), buttonId);
             return false;
         }
     }

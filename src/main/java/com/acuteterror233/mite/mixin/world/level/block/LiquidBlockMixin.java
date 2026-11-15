@@ -1,6 +1,7 @@
 package com.acuteterror233.mite.mixin.world.level.block;
 
 import com.acuteterror233.mite.interfaces.FluidDrainableExtension;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
@@ -54,7 +55,7 @@ public class LiquidBlockMixin implements FluidDrainableExtension {
      */
     @Inject(method = "pickupBlock", at = @At("HEAD"), cancellable = true)
     private void mme$pickupAnyLevelWithoutConsuming(LivingEntity entity, LevelAccessor world, BlockPos pos, BlockState state, CallbackInfoReturnable<ItemStack> cir) {
-        cir.setReturnValue(new ItemStack(this.fluid.getBucket()));
+        cir.setReturnValue(new ItemStack(BuiltInRegistries.ITEM.getOrThrow(this.fluid.getBucket())));
     }
 
     /**

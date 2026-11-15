@@ -42,7 +42,7 @@ public final class AnimalSicknessLogic {
      */
     public static void runCheck(Animal animal, SicknessState state, ServerLevel level) {
         SicknessRules rules = SicknessRules.get();
-        long now = level.getOverworldClockTime();
+        long now = SicknessClock.now(level);
         if ((now + animal.getId()) % rules.checkIntervalTicks != 0L) {
             return;
         }
@@ -56,7 +56,7 @@ public final class AnimalSicknessLogic {
      */
     public static void performCheck(Animal animal, SicknessState state, ServerLevel level) {
         SicknessRules rules = SicknessRules.get();
-        long now = level.getOverworldClockTime();
+        long now = SicknessClock.now(level);
 
         updateProgress(state, SicknessType.LIGHT, hasLight(animal, level), rules);
         updateProgress(state, SicknessType.WATER, hasWater(animal, level, state, now, rules), rules);
@@ -85,6 +85,12 @@ public final class AnimalSicknessLogic {
             state.sick = false;
             state.deathAt = 0L;
             animal.removeEffect(MobEffects.SLOWNESS);
+        }
+
+        if (state.sick && state.deathAt <= 0L) {
+            // A sick animal without a deadline (hand-edited NBT, an old save whose death stamp
+            // was lost) must not become an immortal invalid: re-arm it with the minimum delay.
+            state.deathAt = now + rules.deathDelayMinTicks;
         }
 
         if (state.sick) {

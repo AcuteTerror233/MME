@@ -62,7 +62,7 @@ public final class SourceBucketLogic {
         FluidState hitFluid = state.getFluidState();
         if (!hitFluid.isEmpty()) {
             // Aiming at a fluid block: only upgrade a flowing block of the same fluid to source in place
-            if (hitFluid.isSource() || !hitFluid.getType().isSame(fluid)) {
+            if (hitFluid.isSource() || hitFluid.getType() != fluid) {
                 return;
             }
             target = pos;
@@ -88,7 +88,7 @@ public final class SourceBucketLogic {
         MMETempFluidSources.discard(level, target);
         BlockState finalState = level.getBlockState(target);
         FluidState placedFluid = finalState.getFluidState();
-        if (placedFluid.isEmpty() || !placedFluid.isSource() || !placedFluid.getType().isSame(fluid)) {
+        if (placedFluid.isEmpty() || !placedFluid.isSource() || placedFluid.getType() != fluid) {
             return;
         }
         // Mob buckets release their carried mob along with the fluid, mirroring the vanilla use path

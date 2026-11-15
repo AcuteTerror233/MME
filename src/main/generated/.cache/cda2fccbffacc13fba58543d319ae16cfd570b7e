@@ -1,4 +1,4 @@
-// 26.3	-999999999-01-01T00:00:00	Might Makes Everything/Entity Loot Tables
+// 26.4-snapshot-8	-999999999-01-01T00:00:00	Might Makes Everything/Entity Loot Tables
 79e4a7bd964083baa0352dd92068f1cbfca8ddc9 data/minecraft/loot_table/entities/chicken.json
 2422a56e73b4c81d5dd931f32b68c7f08527b940 data/minecraft/loot_table/entities/cow.json
 c3b219e1131d0072424c8a4bf4bee3edb30d4a7a data/minecraft/loot_table/entities/hoglin.json

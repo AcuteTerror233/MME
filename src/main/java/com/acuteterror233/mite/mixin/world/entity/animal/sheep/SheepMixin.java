@@ -5,6 +5,7 @@ import com.acuteterror233.mite.world.entity.ai.goal.GrazeGoal;
 import com.acuteterror233.mite.world.entity.ai.goal.SeekLightGoal;
 import com.acuteterror233.mite.world.entity.ai.goal.SicknessCheckGoal;
 import com.acuteterror233.mite.world.entity.ai.sickness.AnimalSicknessLogic;
+import com.acuteterror233.mite.world.entity.ai.sickness.SicknessAttach;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessCap;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessRules;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessState;
@@ -48,6 +49,9 @@ public abstract class SheepMixin extends Animal implements SicknessCap {
     @Inject(method = "<init>", at = @At("TAIL"))
     private void mme$registerSicknessGoals(EntityType<? extends Sheep> type, Level level, CallbackInfo ci) {
         SicknessRules rules = SicknessRules.get();
+        if (!SicknessAttach.isEnabledFor(this, mme$sickness)) {
+            return;
+        }
         this.goalSelector.addGoal(3, new GrazeGoal((Animal) (Object) this, rules, SicknessRules.GrassKind.GRASS_BLOCK));
         this.goalSelector.addGoal(3, new DrinkGoal((Animal) (Object) this, rules));
         this.goalSelector.addGoal(5, new SeekLightGoal((Animal) (Object) this, rules));
@@ -57,23 +61,24 @@ public abstract class SheepMixin extends Animal implements SicknessCap {
     /** Persists sickness data alongside the vanilla save data. */
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void mme$saveSickness(ValueOutput output, CallbackInfo ci) {
-        mme$sickness.save(output);
+        SicknessAttach.save(mme$sickness, output);
     }
 
     /** Restores sickness data alongside the vanilla save data. */
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void mme$loadSickness(ValueInput input, CallbackInfo ci) {
-        mme$sickness.load(input);
+        SicknessAttach.load(this, mme$sickness, input);
     }
 
     /**
-     * A sick sheep does not regrow wool from eating grass: the vanilla {@code ate()}
-     * (wool regrow + growth acceleration) is skipped entirely while sick. The sickness
-     * system's own {@code GrazeGoal} satisfies the grazing need independently.
+     * A sick adult sheep does not regrow wool from eating grass: the vanilla {@code ate()}
+     * (wool regrow + growth acceleration) is skipped entirely while sick. Lambs are exempt —
+     * {@code ate()} also drives their {@code ageUp}, so cancelling it would freeze their growth.
+     * The sickness system's own {@code GrazeGoal} satisfies the grazing need independently.
      */
     @Inject(method = "ate", at = @At("HEAD"), cancellable = true)
     private void mme$stopWoolRegrowthWhileSick(CallbackInfo ci) {
-        if (AnimalSicknessLogic.isSick(this)) {
+        if (AnimalSicknessLogic.isSick(this) && !this.isBaby()) {
             ci.cancel();
         }
     }
@@ -83,7 +88,7 @@ public abstract class SheepMixin extends Animal implements SicknessCap {
      */
     @Override
     protected void dropAllDeathLoot(ServerLevel level, DamageSource damageSource) {
-        if (AnimalSicknessLogic.isSick(this)) {
+        if (SicknessAttach.suppressesLoot(this)) {
             return;
         }
         super.dropAllDeathLoot(level, damageSource);

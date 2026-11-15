@@ -47,6 +47,10 @@ public class MMELanguageProvider {
             translationBuilder.add("mme.curse.lifted_bottle", "The purifying bottle cleansed your curses.");
             translationBuilder.add("mme.nutrition.tooltip", "%s Current nutritional status:{fiber:%f, protein:%f, sugar:%f}");
             translationBuilder.add("mme.day.tooltip", "It is day %s of this world");
+            translationBuilder.add("mme.nutrition.player_only", "Only a player can check nutrition");
+            translationBuilder.add("mme.sickness.status.healthy", "Healthy");
+            translationBuilder.add("mme.sickness.status.sick", "Sick · about %s day(s) to live");
+            translationBuilder.add("mme.sickness.status.needs", "light %s · water %s · crowd %s · grass %s");
 
             translationBuilder.add("mme.advancements.story.root.description", "Where the dream begins");
             translationBuilder.add("mme.advancements.story.wheat_seeds.title", "Scavenger");
@@ -667,6 +671,10 @@ public class MMELanguageProvider {
             translationBuilder.add("mme.coins.tooltip", "每个+%dXP");
             translationBuilder.add("mme.nutrition.tooltip", "%s当前营养状态:{fiber:%f, protein:%f, sugar:%f}");
             translationBuilder.add("mme.day.tooltip", "今天是本世界的第 %s 天");
+            translationBuilder.add("mme.nutrition.player_only", "只有玩家可以查询营养状态");
+            translationBuilder.add("mme.sickness.status.healthy", "健康");
+            translationBuilder.add("mme.sickness.status.sick", "生病 · 约剩 %s 天");
+            translationBuilder.add("mme.sickness.status.needs", "光照 %s · 饮水 %s · 拥挤 %s · 牧草 %s");
             translationBuilder.add("mme.curse.afflicted", "一股恶毒的诅咒缠上了你……");
             translationBuilder.add("mme.curse.lifted_bottle", "祛魔之瓶净化了你身上的诅咒。");
 

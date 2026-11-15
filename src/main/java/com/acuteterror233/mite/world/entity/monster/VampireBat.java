@@ -282,7 +282,7 @@ public class VampireBat extends Mob implements Enemy {
 
     // Bats take no fall damage.
     @Override
-    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
+    protected void checkFallDamage(boolean bl, BlockState blockState, BlockPos blockPos) {
     }
 
     // Pressure plates etc. do not wake a resting bat.

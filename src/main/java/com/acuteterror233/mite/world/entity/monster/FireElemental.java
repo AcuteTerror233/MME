@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
@@ -119,13 +120,13 @@ public class FireElemental extends Monster {
     }
 
     @Override
-    protected @NotNull SoundEvent getHurtSound(@NonNull DamageSource damageSource) {
-        return SoundEvents.EMPTY;
+    protected @Nullable SoundEvent getHurtSound(@NonNull DamageSource damageSource) {
+        return null;
     }
 
     @Override
-    protected @NotNull SoundEvent getDeathSound() {
-        return SoundEvents.EMPTY;
+    protected @Nullable SoundEvent getDeathSound() {
+        return null;
     }
 
     // Can stand on lava as if it were solid ground.

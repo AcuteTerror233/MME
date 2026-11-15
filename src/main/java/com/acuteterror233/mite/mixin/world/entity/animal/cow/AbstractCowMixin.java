@@ -7,6 +7,7 @@ import com.acuteterror233.mite.world.entity.ai.goal.GrazeGoal;
 import com.acuteterror233.mite.world.entity.ai.goal.SeekLightGoal;
 import com.acuteterror233.mite.world.entity.ai.goal.SicknessCheckGoal;
 import com.acuteterror233.mite.world.entity.ai.sickness.AnimalSicknessLogic;
+import com.acuteterror233.mite.world.entity.ai.sickness.SicknessAttach;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessCap;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessRules;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessState;
@@ -77,6 +78,9 @@ public abstract class AbstractCowMixin extends Animal implements SicknessCap {
     @Inject(method = "<init>", at = @At("TAIL"))
     private void mme$registerSicknessGoals(EntityType<? extends AbstractCow> type, Level level, CallbackInfo ci) {
         SicknessRules rules = SicknessRules.get();
+        if (!SicknessAttach.isEnabledFor(this, mme$sickness)) {
+            return;
+        }
         this.goalSelector.addGoal(3, new GrazeGoal((Animal) (Object) this, rules, SicknessRules.GrassKind.GRASS_PLANT));
         this.goalSelector.addGoal(3, new DrinkGoal((Animal) (Object) this, rules));
         this.goalSelector.addGoal(5, new SeekLightGoal((Animal) (Object) this, rules));
@@ -99,7 +103,7 @@ public abstract class AbstractCowMixin extends Animal implements SicknessCap {
             return InteractionResult.FAIL;
         }
         if (!this.isBaby()) {
-            if (itemStack.is(MMEItemTags.BUCKET) && this.milkCounter == 4){
+            if (itemStack.is(MMEItemTags.BUCKET) && this.milkCounter == maxMilkCounter){
                 // Only a fully "charged" cow can be bucket-milked; the whole quota is spent at once
                 this.milkCounter-=4;
                 player.playSound(SoundEvents.COW_MILK, 1.0F, 1.0F);
@@ -144,7 +148,7 @@ public abstract class AbstractCowMixin extends Animal implements SicknessCap {
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putInt("RecoveryCounter", recoveryCounter);
         compoundTag.putInt("MilkCounter", milkCounter);
-        mme$sickness.save(compoundTag);
+        SicknessAttach.save(mme$sickness, compoundTag);
     }
 
     /** Restores the milk quota counters and sickness state from NBT. */
@@ -152,8 +156,10 @@ public abstract class AbstractCowMixin extends Animal implements SicknessCap {
     public void readAdditionalSaveData(@NonNull ValueInput compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.recoveryCounter = compoundTag.getInt("RecoveryCounter").orElse(0);
-        this.milkCounter = compoundTag.getInt("MilkCounter").orElse(recoveryCounter);
-        mme$sickness.load(compoundTag);
+        // A missing key means a freshly created animal (summon, structure, old save): start from a
+        // full quota, not from the recovery counter, otherwise the cow can never be bucket-milked.
+        this.milkCounter = compoundTag.getInt("MilkCounter").orElse(maxMilkCounter);
+        SicknessAttach.load(this, mme$sickness, compoundTag);
     }
 
     /**
@@ -161,7 +167,7 @@ public abstract class AbstractCowMixin extends Animal implements SicknessCap {
      */
     @Override
     protected void dropAllDeathLoot(ServerLevel level, DamageSource damageSource) {
-        if (AnimalSicknessLogic.isSick(this)) {
+        if (SicknessAttach.suppressesLoot(this)) {
             return;
         }
         super.dropAllDeathLoot(level, damageSource);

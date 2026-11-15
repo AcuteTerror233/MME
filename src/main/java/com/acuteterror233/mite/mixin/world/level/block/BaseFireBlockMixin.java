@@ -175,7 +175,7 @@ public abstract class BaseFireBlockMixin {
             if (clampedMaxY < minY) {
                 return pos.above();
             }
-            bestPos = new BlockPos(pos.getX() - directionOffsetX, Mth.clamp(pos.getY(), minY, clampedMaxY), pos.getZ() - directionOffsetZ).immutable();
+            bestPos = new BlockPos(pos.getX() - directionOffsetX, Math.clamp(pos.getY(), minY, clampedMaxY), pos.getZ() - directionOffsetZ).immutable();
             bestPos = worldBorder.clampToBounds(bestPos);
             Direction direction2 = direction.getClockWise();
             // Build portal base

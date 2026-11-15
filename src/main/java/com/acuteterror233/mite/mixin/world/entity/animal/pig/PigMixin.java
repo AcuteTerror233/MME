@@ -4,7 +4,7 @@ import com.acuteterror233.mite.world.entity.ai.goal.DrinkGoal;
 import com.acuteterror233.mite.world.entity.ai.goal.GrazeGoal;
 import com.acuteterror233.mite.world.entity.ai.goal.SeekLightGoal;
 import com.acuteterror233.mite.world.entity.ai.goal.SicknessCheckGoal;
-import com.acuteterror233.mite.world.entity.ai.sickness.AnimalSicknessLogic;
+import com.acuteterror233.mite.world.entity.ai.sickness.SicknessAttach;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessCap;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessRules;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessState;
@@ -46,6 +46,9 @@ public abstract class PigMixin extends Animal implements SicknessCap {
     @Inject(method = "<init>", at = @At("TAIL"))
     private void mme$registerSicknessGoals(EntityType<? extends Pig> type, Level level, CallbackInfo ci) {
         SicknessRules rules = SicknessRules.get();
+        if (!SicknessAttach.isEnabledFor(this, mme$sickness)) {
+            return;
+        }
         this.goalSelector.addGoal(3, new GrazeGoal((Animal) (Object) this, rules, SicknessRules.GrassKind.GRASS_BLOCK));
         this.goalSelector.addGoal(3, new DrinkGoal((Animal) (Object) this, rules));
         this.goalSelector.addGoal(5, new SeekLightGoal((Animal) (Object) this, rules));
@@ -55,13 +58,13 @@ public abstract class PigMixin extends Animal implements SicknessCap {
     /** Persists sickness data alongside the vanilla save data. */
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void mme$saveSickness(ValueOutput output, CallbackInfo ci) {
-        mme$sickness.save(output);
+        SicknessAttach.save(mme$sickness, output);
     }
 
     /** Restores sickness data alongside the vanilla save data. */
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void mme$loadSickness(ValueInput input, CallbackInfo ci) {
-        mme$sickness.load(input);
+        SicknessAttach.load(this, mme$sickness, input);
     }
 
     /**
@@ -69,7 +72,7 @@ public abstract class PigMixin extends Animal implements SicknessCap {
      */
     @Override
     protected void dropAllDeathLoot(ServerLevel level, DamageSource damageSource) {
-        if (AnimalSicknessLogic.isSick(this)) {
+        if (SicknessAttach.suppressesLoot(this)) {
             return;
         }
         super.dropAllDeathLoot(level, damageSource);

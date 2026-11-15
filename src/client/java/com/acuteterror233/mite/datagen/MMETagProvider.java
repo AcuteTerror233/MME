@@ -227,12 +227,12 @@ public class MMETagProvider {
         @Override
         protected void addTags(HolderLookup.Provider wrapperLookup) {
             builder(MMEBlockTags.GLASS)
-                    .add(BlockItemIds.GLASS)
-                    .addAll(VanillaBlockTagsProvider.toIds(BlockItemIds.STAINED_GLASS))
-                    .add(BlockItemIds.TINTED_GLASS);
+                    .add(BlockItemIds.GLASS.block())
+                    .addAll(BlockItemIds.STAINED_GLASS.map(id -> id.block()).asList())
+                    .add(BlockItemIds.TINTED_GLASS.block());
             builder(MMEBlockTags.GLASS_PANE)
-                    .add(BlockItemIds.GLASS_PANE)
-                    .addAll(VanillaBlockTagsProvider.toIds(BlockItemIds.STAINED_GLASS_PANE));
+                    .add(BlockItemIds.GLASS_PANE.block())
+                    .addAll(BlockItemIds.STAINED_GLASS_PANE.map(id -> id.block()).asList());
             // Anvil hierarchy: one generic ANVIL tag plus per-damage-state and per-metal tags filled from MMEBlocks collections.
             var anvilBuilder = builder(BlockTags.ANVIL);
             var intactAnvilBuilder = builder(MMEBlockTags.INTACT_ANVIL);
@@ -259,9 +259,9 @@ public class MMETagProvider {
             var copperAnvilBuilder = builder(MMEBlockTags.COPPER_ANVIL);
             MMEBlocks.COPPER_ANVILS.forEach(block -> copperAnvilBuilder.add(block.builtInRegistryHolder().key()));
             builder(MMEBlockTags.IRON_ANVIL)
-                    .add(BlockItemIds.ANVIL)
-                    .add(BlockItemIds.CHIPPED_ANVIL)
-                    .add(BlockItemIds.DAMAGED_ANVIL);
+                    .add(BlockItemIds.ANVIL.block())
+                    .add(BlockItemIds.CHIPPED_ANVIL.block())
+                    .add(BlockItemIds.DAMAGED_ANVIL.block());
             builder(MMEBlockTags.PORTAL)
                     .add(MMEBlockIds.UNDERGROUND_PORTAL)
                     .add(MMEBlockIds.HOME_PORTAL)
@@ -289,15 +289,15 @@ public class MMETagProvider {
                     .add(MMEBlockItemIds.OBSIDIAN_CRAFTING_TABLE.blockKey())
                     .add(MMEBlockItemIds.FLINT_CRAFTING_TABLE.blockKey());
             builder(MMEBlockTags.ENCHANTING_TABLE)
-                    .add(BlockItemIds.ENCHANTING_TABLE)
+                    .add(BlockItemIds.ENCHANTING_TABLE.block())
                     .add(MMEBlockItemIds.EMERALD_ENCHANTING_TABLE.blockKey());
             builder(MMEBlockTags.MINEABLE_WITH_MATTOCK)
                     .forceAddTag(BlockTags.MINEABLE_WITH_HOE)
                     .forceAddTag(BlockTags.MINEABLE_WITH_SHOVEL);
 
             builder(MMEBlockTags.NEEDS_ADAMANTIUM_TOOL)
-                    .add(BlockItemIds.ANCIENT_DEBRIS)
-                    .add(BlockItemIds.NETHERITE_BLOCK)
+                    .add(BlockItemIds.ANCIENT_DEBRIS.block())
+                    .add(BlockItemIds.NETHERITE_BLOCK.block())
                     .add(MMEBlockItemIds.ADAMANTIUM_BLOCK.blockKey());
             builder(MMEBlockTags.NEEDS_MITHRIL_TOOL)
                     .add(MMEBlockItemIds.MITHRIL_BLOCK.blockKey())
@@ -305,14 +305,14 @@ public class MMETagProvider {
                     .add(MMEBlockItemIds.DEEPSLATE_ADAMANTIUM_ORE.blockKey());
             builder(MMEBlockTags.NEEDS_ANCIENT_METAL_TOOL)
                     .add(MMEBlockItemIds.ANCIENT_METAL_BLOCK.blockKey())
-                    .add(BlockItemIds.DIAMOND_ORE)
-                    .add(BlockItemIds.DEEPSLATE_DIAMOND_ORE);
+                    .add(BlockItemIds.DIAMOND_ORE.block())
+                    .add(BlockItemIds.DEEPSLATE_DIAMOND_ORE.block());
             builder(BlockTags.NEEDS_IRON_TOOL)
                     .add(MMEBlockItemIds.MITHRIL_ORE.blockKey())
                     .add(MMEBlockItemIds.DEEPSLATE_MITHRIL_ORE.blockKey());
             builder(MMEBlockTags.NEEDS_SILVER_OR_COPPER_TOOL)
                     .add(MMEBlockItemIds.SILVER_BLOCK.blockKey())
-                    .addAll(VanillaBlockTagsProvider.toIds(BlockItemIds.COPPER_BLOCK))
+                    .addAll(BlockItemIds.COPPER_BLOCK.map(id -> id.block()).asList())
                     .forceAddTag(BlockTags.COPPER_ORES);
 
             builder(MMEBlockTags.INCORRECT_FOR_FLINT_OR_OBSIDIAN_TOOL)
@@ -358,42 +358,42 @@ public class MMETagProvider {
             builder(BlockTags.FALL_DAMAGE_RESETTING)
                     .add(MMEBlockIds.BLUE_BERRY_BUSH);
             builder(MMEBlockTags.HERBACEOUS_PLANTS)
-                    .add(BlockItemIds.TALL_DRY_GRASS)
-                    .add(BlockItemIds.SHORT_GRASS)
-                    .add(BlockItemIds.FERN)
-                    .add(BlockItemIds.FLOWERING_AZALEA)
-                    .add(BlockItemIds.BUSH)
-                    .add(BlockItemIds.SUGAR_CANE)
-                    .add(BlockItemIds.TALL_GRASS)
-                    .add(BlockItemIds.LARGE_FERN)
-                    .add(BlockItemIds.TWISTING_VINES)
-                    .add(BlockItemIds.WEEPING_VINES)
-                    .add(BlockItemIds.DEAD_BUSH)
-                    .add(BlockItemIds.SHORT_DRY_GRASS);
+                    .add(BlockItemIds.TALL_DRY_GRASS.block())
+                    .add(BlockItemIds.SHORT_GRASS.block())
+                    .add(BlockItemIds.FERN.block())
+                    .add(BlockItemIds.FLOWERING_AZALEA.block())
+                    .add(BlockItemIds.BUSH.block())
+                    .add(BlockItemIds.SUGAR_CANE.block())
+                    .add(BlockItemIds.TALL_GRASS.block())
+                    .add(BlockItemIds.LARGE_FERN.block())
+                    .add(BlockItemIds.TWISTING_VINES.block())
+                    .add(BlockItemIds.WEEPING_VINES.block())
+                    .add(BlockItemIds.DEAD_BUSH.block())
+                    .add(BlockItemIds.SHORT_DRY_GRASS.block());
             builder(BlockTags.SWORD_INSTANTLY_MINES)
                     .addTag(MMEBlockTags.HERBACEOUS_PLANTS)
-                    .add(BlockItemIds.KELP);
+                    .add(BlockItemIds.KELP.block());
             builder(MMEBlockTags.MINEABLE_WITH_SCYTHE)
                     .addTag(MMEBlockTags.HERBACEOUS_PLANTS)
-                    .add(BlockItemIds.WHEAT_CROP)
-                    .add(BlockItemIds.KELP);
+                    .add(BlockItemIds.WHEAT_CROP.block())
+                    .add(BlockItemIds.KELP.block());
             builder(BlockTags.MINEABLE_WITH_HOE)
-                    .add(BlockItemIds.POTATO_CROP)
-                    .add(BlockItemIds.CARROT_CROP)
-                    .add(BlockItemIds.BEETROOT_CROP)
-                    .add(BlockItemIds.MELON_CROP)
-                    .add(BlockItemIds.PUMPKIN_CROP)
-                    .add(BlockItemIds.NETHER_WART);
+                    .add(BlockItemIds.POTATO_CROP.block())
+                    .add(BlockItemIds.CARROT_CROP.block())
+                    .add(BlockItemIds.BEETROOT_CROP.block())
+                    .add(BlockItemIds.MELON_CROP.block())
+                    .add(BlockItemIds.PUMPKIN_CROP.block())
+                    .add(BlockItemIds.NETHER_WART.block());
             builder(MMEBlockTags.PLANT_BLOCKS)
-                    .add(BlockItemIds.VINE)
-                    .add(BlockItemIds.SWEET_BERRY_CROP)
-                    .add(BlockItemIds.BAMBOO)
-                    .add(BlockItemIds.WHEAT_CROP)
-                    .add(BlockItemIds.CARROT_CROP)
-                    .add(BlockItemIds.POTATO_CROP)
-                    .add(BlockItemIds.BEETROOT_CROP)
-                    .add(BlockItemIds.NETHER_WART)
-                    .add(BlockItemIds.KELP)
+                    .add(BlockItemIds.VINE.block())
+                    .add(BlockItemIds.SWEET_BERRY_CROP.block())
+                    .add(BlockItemIds.BAMBOO.block())
+                    .add(BlockItemIds.WHEAT_CROP.block())
+                    .add(BlockItemIds.CARROT_CROP.block())
+                    .add(BlockItemIds.POTATO_CROP.block())
+                    .add(BlockItemIds.BEETROOT_CROP.block())
+                    .add(BlockItemIds.NETHER_WART.block())
+                    .add(BlockItemIds.KELP.block())
                     .forceAddTag(BlockTags.FLOWERS)
                     .forceAddTag(MMEBlockTags.HERBACEOUS_PLANTS);
             // Zombies must never tunnel through mod portals; server operators may extend this tag.
@@ -411,9 +411,9 @@ public class MMETagProvider {
         protected void addTags(HolderLookup.Provider wrapperLookup) {
             // Mushroom varieties: pigs also eat and breed with mushrooms (vanilla #minecraft:pig_food extension).
             builder(ItemTags.PIG_FOOD)
-                    .add(BlockItemIds.BROWN_MUSHROOM)
-                    .add(BlockItemIds.RED_MUSHROOM)
-                    .add(BlockItemIds.SHELF_MUSHROOM);
+                    .add(BlockItemIds.BROWN_MUSHROOM.item())
+                    .add(BlockItemIds.RED_MUSHROOM.item())
+                    .add(BlockItemIds.SHELF_MUSHROOM.item());
             // Armor slot tags: every metal's plain and chainmail variants of each armor piece.
             builder(ItemTags.HEAD_ARMOR)
                     .add(MMEItemIds.ADAMANTIUM_HELMET)
@@ -602,8 +602,8 @@ public class MMETagProvider {
                     .add(MMEItemIds.ORANGE)
                     .add(MMEItemIds.LEMON);
             builder(MMEItemTags.COPPER_OR_SILVER_ORE)
-                    .add(BlockItemIds.COPPER_ORE)
-                    .add(BlockItemIds.DEEPSLATE_COPPER_ORE)
+                    .add(BlockItemIds.COPPER_ORE.item())
+                    .add(BlockItemIds.DEEPSLATE_COPPER_ORE.item())
                     .add(ItemIds.RAW_COPPER)
                     .add(MMEItemIds.RAW_SILVER)
                     .add(MMEBlockItemIds.SILVER_ORE.itemKey())
@@ -952,6 +952,10 @@ public class MMETagProvider {
             builder(MMEItemTags.COPPER_TOOL_MATERIALS)
                     .add(ItemIds.COPPER_INGOT)
                     .add(ItemIds.COPPER_NUGGET);
+            builder(MMEItemTags.FLINT_TOOL_MATERIALS)
+                    .add(MMEItemIds.FLINT_SHARD);
+            builder(MMEItemTags.OBSIDIAN_TOOL_MATERIALS)
+                    .add(MMEItemIds.OBSIDIAN_SHARD);
             builder(ItemTags.IRON_TOOL_MATERIALS)
                     .add(ItemIds.IRON_NUGGET)
                     .add(ItemIds.IRON_INGOT);
@@ -1196,23 +1200,23 @@ public class MMETagProvider {
             builder(MMEItemTags.AIR);
             // TODO features
 //            builder(ItemTags.SULFUR_CUBE_ARCHETYPE_BOUNCY)
-//                    .add(BlockItemIds.CRAFTING_TABLE)
-//                    .add(BlockItemIds.FURNACE)
-//                    .add(BlockItemIds.BLAST_FURNACE)
-//                    .add(BlockItemIds.SMOKER)
-//                    .add(BlockItemIds.ENCHANTING_TABLE)
-//                    .add(BlockItemIds.ANVIL)
-//                    .add(BlockItemIds.CHIPPED_ANVIL)
-//                    .add(BlockItemIds.DAMAGED_ANVIL)
-//                    .add(BlockItemIds.SMITHING_TABLE)
-//                    .add(BlockItemIds.LOOM)
-//                    .add(BlockItemIds.CARTOGRAPHY_TABLE)
-//                    .add(BlockItemIds.GRINDSTONE)
-//                    .add(BlockItemIds.STONECUTTER)
-//                    .add(BlockItemIds.BREWING_STAND)
-//                    .add(BlockItemIds.BARREL)
-//                    .add(BlockItemIds.LECTERN)
-//                    .add(BlockItemIds.CAULDRON)
+//                    .add(BlockItemIds.CRAFTING_TABLE.item())
+//                    .add(BlockItemIds.FURNACE.item())
+//                    .add(BlockItemIds.BLAST_FURNACE.item())
+//                    .add(BlockItemIds.SMOKER.item())
+//                    .add(BlockItemIds.ENCHANTING_TABLE.item())
+//                    .add(BlockItemIds.ANVIL.item())
+//                    .add(BlockItemIds.CHIPPED_ANVIL.item())
+//                    .add(BlockItemIds.DAMAGED_ANVIL.item())
+//                    .add(BlockItemIds.SMITHING_TABLE.item())
+//                    .add(BlockItemIds.LOOM.item())
+//                    .add(BlockItemIds.CARTOGRAPHY_TABLE.item())
+//                    .add(BlockItemIds.GRINDSTONE.item())
+//                    .add(BlockItemIds.STONECUTTER.item())
+//                    .add(BlockItemIds.BREWING_STAND.item())
+//                    .add(BlockItemIds.BARREL.item())
+//                    .add(BlockItemIds.LECTERN.item())
+//                    .add(BlockItemIds.CAULDRON.item())
 //
 //                    .add(MMEBlockItemIds.CLAY_FURNACE.asItem())
 //                    .add(MMEBlockItemIds.HARDENED_CLAY_FURNACE.asItem())

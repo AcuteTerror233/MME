@@ -6,7 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -40,35 +40,17 @@ public abstract class CraftingScreenMixin extends AbstractRecipeBookScreen<Craft
      * Draws the timed-crafting progress bar (up to 24 px wide, reusing the furnace burn-progress
      * texture) below the crafting grid after the vanilla background extraction finishes.
      *
-     * @param graphics     screen graphics extractor
-     * @param mouseX      mouse x position
-     * @param mouseY      mouse y position
-     * @param a  partial tick time
+     * @param graphics screen graphics extractor
      */
     @Inject(method = "extractBackground", at = @At("RETURN"))
-    private void mme$renderProgress(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void mme$renderProgress(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         TimedCraftingMenuExtension extension = (TimedCraftingMenuExtension) this.menu;
         if (!extension.MME$HasMetal()) {
             return;
         }
         double v = extension.MME$GetCraftingTime();
         int l = (int) (v * 24);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CRAFTING_PROGRESS_TEXTURE, 24, 16, 0, 0, this.leftPos + 90, this.topPos + 34, l, 16);
+        graphics.blitSprite(GuiPipeline.TEXTURED, CRAFTING_PROGRESS_TEXTURE, 24, 16, 0, 0, this.leftPos + 90, this.topPos + 34, l, 16);
     }
 
-    /**
-     * Appends the "not allowed to craft" warning while the hovered slot is the timed-crafting
-     * result slot, a metal material is mounted, and the menu currently rejects crafting.
-     */
-    @Override
-    protected @NotNull List<Component> getTooltipFromContainerItem(@NonNull ItemStack itemStack) {
-        List<Component> list = getTooltipFromItem(this.minecraft, itemStack);
-        TimedCraftingMenuExtension extension = (TimedCraftingMenuExtension) this.menu;
-        if (this.hoveredSlot instanceof TimedCraftingResultSlot
-                && extension.MME$HasMetal()
-                && !extension.MME$IsAllowCrafting()) {
-            list.add(Component.translatable("mme.craftingTable.noAllowedCrafting"));
-        }
-        return list;
-    }
 }

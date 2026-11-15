@@ -2,19 +2,19 @@ package com.acuteterror233.mite.mixin.server.commands;
 
 import com.acuteterror233.mite.mixin.brigadier.CommandNodeAccessor;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.commands.ExperienceCommand;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -65,7 +65,9 @@ public abstract class ExperienceCommandMixin {
     )
     private static LiteralArgumentBuilder<CommandSourceStack> register(
             LiteralArgumentBuilder<CommandSourceStack> builder) {
-        builder.requires(source -> true);
+        // 26.4 snapshot 8 validates node requirements: a plain lambda is rejected at dispatch
+        // time ("Unsupported predicate ... use PermissionProviderCheck instead").
+        builder.requires(PermissionProviderCheck.ALWAYS_PASS.cast());
         if ("experience".equals(builder.getLiteral())) {
             MME$gateMutatingSubcommands(builder);
             MME$retargetPointsExecutors(builder);
@@ -85,7 +87,7 @@ public abstract class ExperienceCommandMixin {
         for (CommandNode<CommandSourceStack> child : builder.getArguments()) {
             String name = child.getName();
             if ("add".equals(name) || "set".equals(name)) {
-                ((CommandNodeAccessor<CommandSourceStack>) child).MME$setRequirement(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+                ((CommandNodeAccessor<CommandSourceStack>) child).MME$setRequirement(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
                 gated++;
             }
         }
@@ -190,14 +192,17 @@ public abstract class ExperienceCommandMixin {
     }
 
     /**
-     * Re-dispatches {@code xp query @s points} so the retargeted query implementation runs
-     * unchanged for the executor itself.
+     * Reports the executor's own {@code totalExperience}, equivalent to
+     * {@code /xp query @s points}. 26.4 snapshot 8 removed {@code Commands#getDispatcher},
+     * so the query body is inlined instead of re-dispatching a synthetic command; the
+     * feedback translation key and result value match the vanilla {@code points} query.
      */
     @Unique
     private static int querySelfPoints(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        CommandDispatcher<CommandSourceStack> dispatcher = source.getServer().getCommands().getDispatcher();
-        ParseResults<CommandSourceStack> results = dispatcher.parse("xp query @s points", source);
-        return dispatcher.execute(results);
+        ServerPlayer self = source.getPlayerOrException();
+        int result = self.totalExperience;
+        source.sendSuccess(() -> Component.translatable("commands.experience.query.points", self.getDisplayName(), result), false);
+        return result;
     }
 }

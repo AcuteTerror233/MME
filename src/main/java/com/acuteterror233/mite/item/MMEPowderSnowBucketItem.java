@@ -1,5 +1,6 @@
 package com.acuteterror233.mite.item;
 
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -23,7 +24,7 @@ public class MMEPowderSnowBucketItem extends SolidBucketItem {
      * @param settings   item properties
      * @param bucket     empty bucket item handed back after placing (survival mode only)
      */
-    public MMEPowderSnowBucketItem(Block block, SoundEvent placeSound, Properties settings, Item bucket) {
+    public MMEPowderSnowBucketItem(Block block, Holder<SoundEvent> placeSound, Properties settings, Item bucket) {
         super(block, placeSound, settings);
         this.bucket = bucket;
     }

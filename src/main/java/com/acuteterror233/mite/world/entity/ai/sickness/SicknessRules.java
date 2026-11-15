@@ -53,11 +53,11 @@ public final class SicknessRules {
     /** Ticks between two sickness checks (staggered per entity id). */
     public int checkIntervalTicks = 40;
     /** Progress at which a need makes the animal sick. */
-    public int sickThreshold = 600;
+    public int sickThreshold = 1500;
     /** Progress below which a sick animal recovers (hysteresis band). */
-    public int recoveredThreshold = 400;
+    public int recoveredThreshold = 1000;
     /** Progress at which the animal starts actively seeking to fulfil a need. */
-    public int goalTriggerThreshold = 240;
+    public int goalTriggerThreshold = 800;
     /** Minimum ticks between falling sick and dying of the untreated sickness. */
     public long deathDelayMinTicks = 24000L;
     /** Maximum ticks between falling sick and dying of the untreated sickness. */
@@ -78,13 +78,17 @@ public final class SicknessRules {
     public int nightLightBrightness = 9;
     /** Horizontal search range (blocks) for the water-drinking goal. */
     public int waterSearchRange = 8;
+    /** Horizontal search range (blocks) for the grazing goal. */
+    public int grassSearchRange = 8;
     /** Ticks a drink quenches thirst for. */
     public int thirstQuenchTicks = 12000;
     /** Ticks a meal satisfies the grazing need for. */
     public int grazeQuenchTicks = 12000;
     /** Speed modifier for the need-seeking goals. */
     public double needGoalSpeed = 1.0D;
-    /** Enabled animals by registry id mapped to their grazing kind. */
+    /** Enabled animals by registry id mapped to their grazing kind. A species that is absent
+     *  from this map is switched off entirely: its goals are never registered and any state
+     *  carried over from an older save is cleared on load. */
     public Map<String, GrassKind> animals = new HashMap<>();
 
     private static final SicknessRules INSTANCE = load();
@@ -106,7 +110,8 @@ public final class SicknessRules {
                 SicknessRules rules = gson.fromJson(reader, SicknessRules.class);
                 if (rules != null) {
                     rules.normalize();
-                    MME.LOGGER.info("Loaded animal sickness rules from {}", configFile);
+                    MME.LOGGER.info("Loaded animal sickness rules from {} ({} species enabled)",
+                            configFile, rules.animals.size());
                     return rules;
                 }
             } catch (Exception exception) {
@@ -133,35 +138,76 @@ public final class SicknessRules {
         }
     }
 
-    /** Fills in the vanilla animal set when the json omits it, and repairs the interval,
-     *  threshold and death-delay fields when their values are invalid. */
+    /** Fills in the vanilla animal set only when the json omits the block entirely, and
+     *  repairs the interval, threshold and death-delay fields when their values are invalid.
+     *  An explicit {@code animals} object is authoritative: deleting a species from it turns
+     *  that species off instead of having the default put back. */
     private void normalize() {
         if (animals == null) {
             animals = new HashMap<>();
+            putIfAbsent(animals, "minecraft:chicken", GrassKind.NONE);
+            putIfAbsent(animals, "minecraft:rabbit", GrassKind.NONE);
+            putIfAbsent(animals, "minecraft:pig", GrassKind.GRASS_BLOCK);
+            putIfAbsent(animals, "minecraft:sheep", GrassKind.GRASS_BLOCK);
+            putIfAbsent(animals, "minecraft:cow", GrassKind.GRASS_PLANT);
+            putIfAbsent(animals, "minecraft:mooshroom", GrassKind.GRASS_PLANT);
         }
-        putIfAbsent(animals, "minecraft:chicken", GrassKind.NONE);
-        putIfAbsent(animals, "minecraft:rabbit", GrassKind.NONE);
-        putIfAbsent(animals, "minecraft:pig", GrassKind.GRASS_BLOCK);
-        putIfAbsent(animals, "minecraft:sheep", GrassKind.GRASS_BLOCK);
-        putIfAbsent(animals, "minecraft:cow", GrassKind.GRASS_PLANT);
-        putIfAbsent(animals, "minecraft:mooshroom", GrassKind.GRASS_PLANT);
         if (checkIntervalTicks <= 0) {
             checkIntervalTicks = 40;
         }
+        if (waterSearchRange <= 0) {
+            waterSearchRange = 8;
+        }
+        if (grassSearchRange <= 0) {
+            grassSearchRange = 8;
+        }
         if (sickThreshold <= 0) {
-            sickThreshold = 600;
+            sickThreshold = 1500;
         }
         if (recoveredThreshold >= sickThreshold) {
-            recoveredThreshold = sickThreshold - 200;
+            recoveredThreshold = sickThreshold - 500;
         }
         if (goalTriggerThreshold < 0) {
-            goalTriggerThreshold = 240;
+            goalTriggerThreshold = 800;
         }
         if (deathDelayMinTicks <= 0L) {
             deathDelayMinTicks = 24000L;
         }
         if (deathDelayMaxTicks < deathDelayMinTicks) {
             deathDelayMaxTicks = deathDelayMinTicks;
+        }
+        // Gson allocates without running field initializers, so any key the player's file is
+        // missing arrives as 0/null. Every numeric field needs a floor, otherwise a field added
+        // in a later version would silently disable its mechanic on existing configs.
+        if (progressGainPerCheck <= 0) {
+            progressGainPerCheck = 1;
+        }
+        if (crowdHeavyGainPerCheck <= 0) {
+            crowdHeavyGainPerCheck = 2;
+        }
+        if (progressRecoverPerCheck <= 0) {
+            progressRecoverPerCheck = 2;
+        }
+        if (crowdRadius <= 0.0D) {
+            crowdRadius = 5.0D;
+        }
+        if (crowdLimit <= 0) {
+            crowdLimit = 8;
+        }
+        if (crowdHeavyLimit <= crowdLimit) {
+            crowdHeavyLimit = crowdLimit + 8;
+        }
+        if (nightLightBrightness <= 0) {
+            nightLightBrightness = 9;
+        }
+        if (thirstQuenchTicks <= 0) {
+            thirstQuenchTicks = 12000;
+        }
+        if (grazeQuenchTicks <= 0) {
+            grazeQuenchTicks = 12000;
+        }
+        if (needGoalSpeed <= 0.0D) {
+            needGoalSpeed = 1.0D;
         }
     }
 

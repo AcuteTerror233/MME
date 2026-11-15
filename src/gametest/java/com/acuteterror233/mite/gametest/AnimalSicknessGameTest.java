@@ -28,11 +28,38 @@ public class AnimalSicknessGameTest {
         // otherwise the recovery transition would clear the death sentence first
         state.progress[SicknessType.WATER.ordinal()] = rules.sickThreshold;
         state.sick = true;
-        state.deathAt = level.getOverworldClockTime() - 1L;
+        state.deathAt = SicknessClock.now(level) - 1L;
         helper.startSequence().thenExecute(() -> {
             AnimalSicknessLogic.performCheck(animal, state, level);
             if (!animal.isDeadOrDying()) {
                 helper.fail("Sick animal past its death deadline must die");
+                return;
+            }
+            helper.succeed();
+        }).thenSucceed();
+    }
+
+    /**
+     * A sick animal that lost its death stamp (hand-edited NBT, older save) must be re-armed
+     * with the minimum delay instead of living forever as a sick invalid.
+     */
+    @GameTest(maxTicks = 60)
+    public void sickWithoutDeadlineGetsRearmed(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Animal animal = helper.spawn(EntityTypes.COW, SUBJECT_REL_POS);
+        SicknessState state = ((SicknessCap) animal).mme$sicknessState();
+        SicknessRules rules = SicknessRules.get();
+        state.progress[SicknessType.WATER.ordinal()] = rules.sickThreshold;
+        state.sick = true;
+        state.deathAt = 0L;
+        helper.startSequence().thenExecute(() -> {
+            AnimalSicknessLogic.performCheck(animal, state, level);
+            if (state.deathAt <= SicknessClock.now(level)) {
+                helper.fail("A sick animal without a deadline must be re-armed");
+                return;
+            }
+            if (animal.isDeadOrDying()) {
+                helper.fail("Re-arming must not kill the animal on the same check");
                 return;
             }
             helper.succeed();
@@ -51,7 +78,7 @@ public class AnimalSicknessGameTest {
         SicknessRules rules = SicknessRules.get();
         state.progress[SicknessType.WATER.ordinal()] = rules.sickThreshold;
         AnimalSicknessLogic.performCheck(animal, state, level);
-        long now = level.getOverworldClockTime();
+        long now = SicknessClock.now(level);
         if (!state.sick) {
             helper.fail("A maxed-out need must make the animal sick");
             return;

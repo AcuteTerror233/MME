@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -1617,10 +1618,23 @@ public class MMEItems {
                 .component(DataComponents.WEAPON, new Weapon(1));
     }
 
+    /**
+     * Late-bound registration lookup for the block registry: the tool components need
+     * {@code HolderSet}s of blocks, which can only be resolved against a registration lookup
+     * while the registry is still writable. The previous {@code BuiltInRegistries} helper was
+     * removed in 26.4 snapshot 8, so the underlying {@code WritableRegistry} call is inlined.
+     *
+     * @return a lookup valid during item bootstrap
+     */
+    @SuppressWarnings("unchecked")
+    private static HolderGetter<Block> blockRegistryLookup() {
+        return ((WritableRegistry<Block>) BuiltInRegistries.BLOCK).createRegistrationLookup();
+    }
+
     /** Shears: vanilla shear behavior rebuilt on the MME tool material. */
     public static Item.Properties getShearsSettings(ToolMaterial material) {
         return applyBaseSettings(new Item.Properties(), material, 7)
-                .component(DataComponents.TOOL, ShearsItem.createToolProperties())
+                .delayedComponent(DataComponents.TOOL, ShearsItem::createToolProperties)
                 .attributes(CreateAttributeModifiers(0.5f, 0.5f, material.attackDamageBonus(), 0));
     }
     /**
@@ -1668,7 +1682,7 @@ public class MMEItems {
             float entityInteractionRange,
             float disableBlockingForSeconds
     ) {
-        HolderGetter<Block> registryEntryLookup = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
+        HolderGetter<Block> registryEntryLookup = blockRegistryLookup();
         return applyBaseSettings(settings, material, durabilityMultiplier)
                 .component(
                         DataComponents.TOOL,
@@ -1698,7 +1712,7 @@ public class MMEItems {
             float entityInteractionRange,
             float disableBlockingForSeconds
     ) {
-        HolderGetter<Block> registryEntryLookup = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
+        HolderGetter<Block> registryEntryLookup = blockRegistryLookup();
         return applyBaseSettings(settings, material, durabilityMultiplier)
                 .component(
                         DataComponents.TOOL,
@@ -1737,7 +1751,7 @@ public class MMEItems {
             float blockInteractionRange,
             float entityInteractionRange
     ) {
-        HolderGetter<Block> registryEntryLookup = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
+        HolderGetter<Block> registryEntryLookup = blockRegistryLookup();
         return applyBaseSettings(settings, material, durabilityMultiplier)
                 .component(
                         DataComponents.TOOL,

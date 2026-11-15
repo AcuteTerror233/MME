@@ -8,7 +8,7 @@ import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ColoredFallingBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -58,7 +58,7 @@ public final class VanillaBlockModify {
         result.put(Identifier.withDefaultNamespace("anvil"),settings -> BlockBehaviour.Properties.of()
                 .mapColor(MapColor.METAL)
                 .strength(0.3F, 1200.0F)
-                .sound(SoundType.ANVIL)
+                .sound(BlockSoundSets.ANVIL)
                 .pushReaction(PushReaction.IMMOVEABLE));
         result.put(Identifier.withDefaultNamespace("chipped_anvil"),settings -> BlockBehaviour.Properties.ofFullCopy(Blocks.ANVIL));
         result.put(Identifier.withDefaultNamespace("damaged_anvil"),settings -> BlockBehaviour.Properties.ofFullCopy(Blocks.ANVIL));

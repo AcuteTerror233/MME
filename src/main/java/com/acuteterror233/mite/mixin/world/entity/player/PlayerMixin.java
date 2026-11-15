@@ -174,7 +174,7 @@ public abstract class PlayerMixin extends Avatar implements CurseCap {
      */
     @ModifyArg(
             method = "giveExperiencePoints",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"),
+            at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(JII)I"),
             index = 1
     )
     private int mme$experienceTotalFloor(int floor) {

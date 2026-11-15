@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.placement.OrePlacements;
@@ -28,6 +29,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
@@ -83,11 +85,10 @@ public class MME implements ModInitializer {
         MMETempFluidSources.init();
 
         // === Point of Interest registration ===
-        PoiTypes.register(
+        Registry.register(
                 BuiltInRegistries.POINT_OF_INTEREST_TYPE,
                 ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, Identifier.fromNamespaceAndPath(MME.MOD_ID, "underground_portal")),
-                Set.copyOf(MMEBlocks.UNDERGROUND_PORTAL.getStateDefinition().getPossibleStates()),
-                0, 1);
+                new PoiType(Set.copyOf(MMEBlocks.UNDERGROUND_PORTAL.getStateDefinition().getPossibleStates()), 0, 1));
 
         // === Overworld ore generation ===
         inOverworldAdd(OverworldPlacedFeatures.OVERWORLD_ORE_SILVER_SMALL);
@@ -122,17 +123,19 @@ public class MME implements ModInitializer {
     private static void registerCommands() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 dispatcher.register(
+                        // 26.4 snapshot 8 rejects plain lambdas as node requirements at dispatch
+                        // time, so the "player only" rule is enforced inside the executor instead.
                         Commands.literal("nutrition")
-                                .requires(stack -> stack.getPlayer() != null)
                                 .executes(context -> {
-                                    context.getSource().sendSuccess(() -> {
-                                                ServerPlayer player = context.getSource().getPlayer();
-                                                if (player != null) {
-                                                    FoodNutrition foodNutrition = ((FoodDataExtension) player.getFoodData()).MME$GetFoodNutrition();
-                                                    return Component.translatable("mme.nutrition.tooltip", player.getName(), foodNutrition.fiber(), foodNutrition.protein(), foodNutrition.sugar());
-                                                }
-                                                return Component.empty();
-                                            },
+                                    ServerPlayer player = context.getSource().getPlayer();
+                                    if (player == null) {
+                                        context.getSource().sendFailure(
+                                                Component.translatable("mme.nutrition.player_only"));
+                                        return 0;
+                                    }
+                                    FoodNutrition foodNutrition = ((FoodDataExtension) player.getFoodData()).MME$GetFoodNutrition();
+                                    context.getSource().sendSuccess(
+                                            () -> Component.translatable("mme.nutrition.tooltip", player.getName(), foodNutrition.fiber(), foodNutrition.protein(), foodNutrition.sugar()),
                                             false);
                                     return 1;
                                 })

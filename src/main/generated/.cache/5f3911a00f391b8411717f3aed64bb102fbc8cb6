@@ -1,4 +1,4 @@
-// 26.3	-999999999-01-01T00:00:00	Might Makes Everything/minecraft:chest Loot Table
+// 26.4-snapshot-8	-999999999-01-01T00:00:00	Might Makes Everything/minecraft:chest Loot Table
 14cf6dc9b3d7fdcb3a4a3a573e9042b262aae91c data/minecraft/loot_table/barrels/abandoned_camp_barrel.json
 33428e76536604c6582445a497da4c68f251940f data/minecraft/loot_table/chests/abandoned_camp_common_chest.json
 87ac9938ed6bafdd21b50ca45828c552ab232d7b data/minecraft/loot_table/chests/abandoned_camp_secret_chest.json

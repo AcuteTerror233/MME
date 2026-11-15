@@ -1,11 +1,8 @@
 package com.acuteterror233.mite.mixin.client.renderer;
 
 import com.acuteterror233.mite.MME;
-import com.acuteterror233.mite.renderer.state.MMERenderStateDataKeys;
 import com.acuteterror233.mite.world.attribute.MMEEnvironmentAttributes;
 import com.acuteterror233.mite.world.level.SpecialMoonPhase;
-import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
@@ -13,7 +10,6 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SkyRenderer;
@@ -35,7 +31,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -44,9 +39,9 @@ import java.util.function.Supplier;
  * <p>
  * Mechanism: at {@code <init>} a single GPU quad buffer is built once, holding one flat quad
  * per {@link SpecialMoonPhase} sprite packed sequentially from the celestials atlas. During
- * {@code extractRenderState} the current special-moon environment attribute is copied onto the
- * {@link SkyRenderState}; during {@code render} a non-NORMAL phase draws its quad with the same
- * celestial transform as the vanilla moon, while a redirect on {@code renderSunMoonAndStars}
+ * {@code extractRenderState} the current special-moon environment attribute is cached on this
+ * renderer; when {@code renderSunMoonAndStars} runs, a non-NORMAL phase draws its quad with the
+ * same celestial transform as the vanilla moon, while a redirect on {@code renderMoon}
  * suppresses the vanilla moon so the two overlapping quads do not wash each other out.
  * {@code close} releases the GPU buffer.
  */
@@ -58,9 +53,9 @@ public abstract class SkyRendererMixin implements AutoCloseable {
     @Unique
     private GpuBuffer specialMoonBuffer;
     /**
-     * Special phase captured during {@code render} (single render thread, written before
-     * {@code renderSunMoonAndStars} runs). {@code null} before the first frame — treated as
-     * NORMAL so the vanilla moon keeps rendering until a real phase is extracted.
+     * Special phase captured during {@code extractRenderState} (single render thread, read later in
+     * the same frame by {@code renderSunMoonAndStars}). {@code null} before the first extraction —
+     * treated as NORMAL so the vanilla moon keeps rendering until a real phase is extracted.
      */
     @Unique
     private SpecialMoonPhase currentPhase;
@@ -69,7 +64,7 @@ public abstract class SkyRendererMixin implements AutoCloseable {
     private RenderSystem.AutoStorageIndexBuffer quadIndices;
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    public void init(TextureManager textureManager, AtlasManager atlasManager, RenderTarget renderTarget, CallbackInfo ci){
+    public void init(TextureManager textureManager, AtlasManager atlasManager, CallbackInfo ci){
         // The celestials atlas is loaded by the vanilla constructor, so the quads can be packed once here.
         this.specialMoonBuffer = buildSpecialMoonPhases(this.celestialsAtlas);
     }
@@ -124,18 +119,26 @@ public abstract class SkyRendererMixin implements AutoCloseable {
         this.drawCelestialBody(() -> "Special Moon", renderPass, dynamicTransforms, this.quadIndices.getBuffer(6), this.specialMoonBuffer, baseVertex);
     }
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SkyRenderer;renderSunMoonAndStars(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/vertex/PoseStack;FFFLnet/minecraft/world/level/MoonPhase;FF)V"))
-    private void render(GpuBufferSlice skyFog, SkyRenderState state, CallbackInfo ci, @Local RenderPass renderPass, @Local PoseStack poseStack){
-        this.currentPhase = Objects.requireNonNullElse(state.getData(MMERenderStateDataKeys.SPECIAL_MOON), SpecialMoonPhase.NORMAL_MOON);
-        if (this.currentPhase == SpecialMoonPhase.NORMAL_MOON) {
+    /**
+     * Draws the special-moon quad right where vanilla starts drawing sun/moon/stars: the pose stack is
+     * still untouched at the head of {@code renderSunMoonAndStars}, so replicating its Y-rotation and
+     * moon angle here puts the quad at exactly the vanilla moon's transform.
+     */
+    @Inject(method = "renderSunMoonAndStars", at = @At("HEAD"))
+    private void mme$renderSpecialMoon(
+            RenderPass renderPass, PoseStack poseStack,
+            float sunAngle, float moonAngle, float starAngle,
+            MoonPhase moonPhase, float rainBrightness, float starBrightness,
+            CallbackInfo ci) {
+        if (this.currentPhase == null || this.currentPhase == SpecialMoonPhase.NORMAL_MOON) {
             return;
         }
         // Mirror the vanilla moon's Y-rotation and moonAngle so the special quad tracks the sky identically.
         poseStack.pushPose();
         poseStack.rotateDegrees(Axis.YP, -90.0F);
         poseStack.pushPose();
-        poseStack.rotate(Axis.XP, state.moonAngle);
-        renderSpecialMoon(renderPass, this.currentPhase, state.rainBrightness, poseStack);
+        poseStack.rotate(Axis.XP, moonAngle);
+        renderSpecialMoon(renderPass, this.currentPhase, rainBrightness, poseStack);
         poseStack.popPose();
         poseStack.popPose();
     }
@@ -156,11 +159,11 @@ public abstract class SkyRendererMixin implements AutoCloseable {
         }
     }
 
-    @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SkyRenderer;shouldRenderDarkDisc(FLnet/minecraft/client/multiplayer/ClientLevel;)Z"))
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void extractRenderState(ClientLevel level, float partialTicks, Camera camera, SkyRenderState state, CallbackInfo ci){
-        // Copy the special-moon attribute from the camera's environment probe into the render state
-        // (hand-off from the level tick thread to the render thread).
-        state.setData(MMERenderStateDataKeys.SPECIAL_MOON, camera.attributeProbe().getValue(MMEEnvironmentAttributes.SPECIAL_MOON_PHASE, partialTicks));
+        // Cache the camera's special-moon attribute for this frame; extraction and rendering both run on
+        // the render thread, and the vanilla method early-returns for skyboxes without a moon.
+        this.currentPhase = camera.attributeProbe().getValue(MMEEnvironmentAttributes.SPECIAL_MOON_PHASE, partialTicks);
     }
 
     @Inject(method = "close", at = @At("HEAD"))

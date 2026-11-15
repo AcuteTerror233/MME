@@ -6,7 +6,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import org.spongepowered.asm.mixin.Mixin;
@@ -50,7 +51,7 @@ public class BlocksMixin {
      * resulting properties (applies to all log-family blocks built from it).
      */
     @Inject(method = "logProperties", at = @At("RETURN"), cancellable = true)
-    private static void logProperties(MapColor topMapColor, MapColor sideMapColor, SoundType sounds, CallbackInfoReturnable<BlockBehaviour.Properties> cir) {
+    private static void logProperties(MapColor topMapColor, MapColor sideMapColor, ResourceKey<BlockSoundSet> sounds, CallbackInfoReturnable<BlockBehaviour.Properties> cir) {
         cir.setReturnValue(cir.getReturnValue().requiresCorrectToolForDrops());
     }
 

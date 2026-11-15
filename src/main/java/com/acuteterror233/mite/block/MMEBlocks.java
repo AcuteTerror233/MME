@@ -4,6 +4,7 @@ import com.acuteterror233.mite.material.MMEMaterials;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -30,28 +31,28 @@ public class MMEBlocks {
 
     public static final Block DEEPSLATE_ADAMANTIUM_ORE = register(        // Deepslate Adamantium Ore
             MMEBlockItemIds.DEEPSLATE_ADAMANTIUM_ORE,
-            BlockBehaviour.Properties.of().strength(5.5f, 10.0f).requiresCorrectToolForDrops().mapColor(MapColor.DEEPSLATE).sound(SoundType.DEEPSLATE)
+            BlockBehaviour.Properties.of().strength(5.5f, 10.0f).requiresCorrectToolForDrops().mapColor(MapColor.DEEPSLATE).sound(BlockSoundSets.DEEPSLATE)
     );
     public static final Block DEEPSLATE_MITHRIL_ORE = register(           // Deepslate Mithril Ore
             MMEBlockItemIds.DEEPSLATE_MITHRIL_ORE,
-            BlockBehaviour.Properties.of().strength(4.5f, 5.0f).requiresCorrectToolForDrops().mapColor(MapColor.DEEPSLATE).sound(SoundType.DEEPSLATE)
+            BlockBehaviour.Properties.of().strength(4.5f, 5.0f).requiresCorrectToolForDrops().mapColor(MapColor.DEEPSLATE).sound(BlockSoundSets.DEEPSLATE)
     );
     public static final Block DEEPSLATE_SILVER_ORE = register(            // Deepslate Silver Ore
             MMEBlockItemIds.DEEPSLATE_SILVER_ORE,
-            BlockBehaviour.Properties.of().strength(4.5f, 3.0f).requiresCorrectToolForDrops().mapColor(MapColor.DEEPSLATE).sound(SoundType.DEEPSLATE)
+            BlockBehaviour.Properties.of().strength(4.5f, 3.0f).requiresCorrectToolForDrops().mapColor(MapColor.DEEPSLATE).sound(BlockSoundSets.DEEPSLATE)
     );
 
     public static final Block ADAMANTIUM_BLOCK = register(      // Adamantium Block
-            MMEBlockItemIds.ADAMANTIUM_BLOCK, BlockBehaviour.Properties.ofFullCopy(Blocks.BEDROCK).strength(450f, 1200f).requiresCorrectToolForDrops().sound(SoundType.METAL)
+            MMEBlockItemIds.ADAMANTIUM_BLOCK, BlockBehaviour.Properties.ofFullCopy(Blocks.BEDROCK).strength(450f, 1200f).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL)
     );
     public static final Block ANCIENT_METAL_BLOCK = register(   // Ancient Metal Block
-            MMEBlockItemIds.ANCIENT_METAL_BLOCK, BlockBehaviour.Properties.of().strength(35f, 35f).requiresCorrectToolForDrops().sound(SoundType.METAL).mapColor(MapColor.COLOR_LIGHT_GREEN)
+            MMEBlockItemIds.ANCIENT_METAL_BLOCK, BlockBehaviour.Properties.of().strength(35f, 35f).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL).mapColor(MapColor.COLOR_LIGHT_GREEN)
     );
     public static final Block MITHRIL_BLOCK = register(         // Mithril Block
-            MMEBlockItemIds.MITHRIL_BLOCK, BlockBehaviour.Properties.of().strength(40f, 40f).requiresCorrectToolForDrops().sound(SoundType.METAL).mapColor(MapColor.COLOR_LIGHT_BLUE)
+            MMEBlockItemIds.MITHRIL_BLOCK, BlockBehaviour.Properties.of().strength(40f, 40f).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL).mapColor(MapColor.COLOR_LIGHT_BLUE)
     );
     public static final Block SILVER_BLOCK = register(          // Silver Block
-            MMEBlockItemIds.SILVER_BLOCK, BlockBehaviour.Properties.of().strength(10f, 10f).requiresCorrectToolForDrops().sound(SoundType.METAL).mapColor(MapColor.METAL)
+            MMEBlockItemIds.SILVER_BLOCK, BlockBehaviour.Properties.of().strength(10f, 10f).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL).mapColor(MapColor.METAL)
     );
 
     public static final Block CLAY_FURNACE = register(
@@ -85,7 +86,7 @@ public class MMEBlocks {
     public static final Block ONION = register(
             MMEBlockItemIds.ONION,
             OnionBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.POPPED)
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED)
     );
 
     public static final AnvilCollection<Block> NETHERITE_ANVILS = AnvilCollection.registerBlocks(

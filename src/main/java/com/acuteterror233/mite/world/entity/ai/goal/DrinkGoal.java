@@ -1,6 +1,7 @@
 package com.acuteterror233.mite.world.entity.ai.goal;
 
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessCap;
+import com.acuteterror233.mite.world.entity.ai.sickness.SicknessClock;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessRules;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessState;
 import com.acuteterror233.mite.world.entity.ai.sickness.SicknessType;
@@ -34,8 +35,17 @@ public class DrinkGoal extends MoveToBlockGoal {
     @Override
     public boolean canUse() {
         SicknessState state = ((SicknessCap) animal).mme$sicknessState();
-        long now = animal.level().getOverworldClockTime();
-        if (now < state.waterUntil || state.progress[SicknessType.WATER.ordinal()] < rules.goalTriggerThreshold) {
+        long now = SicknessClock.now(animal.level());
+        int thirst = state.progress[SicknessType.WATER.ordinal()];
+        int hunger = state.progress[SicknessType.GRASS.ordinal()];
+        if (now < state.waterUntil || thirst < rules.goalTriggerThreshold) {
+            return false;
+        }
+        // Thirst and hunger share priority 3 and both drive movement, so only the more urgent need
+        // may run. Ties alternate per check window: always preferring water would starve grazing
+        // forever once both needs are maxed out and no water is reachable.
+        boolean thirstTurn = ((now / Math.max(1, rules.checkIntervalTicks)) & 1L) == 0L;
+        if (thirst < hunger || (thirst == hunger && !thirstTurn)) {
             return false;
         }
         return super.canUse();

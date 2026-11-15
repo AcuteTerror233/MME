@@ -228,7 +228,7 @@ public abstract class ItemEntityMixin extends Entity implements ItemBurnState {
      */
     @Unique
     private void mme$doused(ServerLevel level) {
-        double progress = Mth.clamp(this.mme$fuseTicks / (double) ItemBurnRules.FUSE_TICKS, 0.0D, 1.0D);
+        double progress = Math.clamp(this.mme$fuseTicks / (double) ItemBurnRules.FUSE_TICKS, 0.0D, 1.0D);
         double chance = ItemBurnRules.MAX_SAVE_CHANCE
                 - (ItemBurnRules.MAX_SAVE_CHANCE - ItemBurnRules.MIN_SAVE_CHANCE) * progress;
         this.mme$resolve(level, chance);
@@ -311,8 +311,8 @@ public abstract class ItemEntityMixin extends Entity implements ItemBurnState {
     private int mme$survivingCount(int count, double saveChance) {
         double jitter = ItemBurnRules.STACK_JITTER_MIN
                 + this.random.nextDouble() * (ItemBurnRules.STACK_JITTER_MAX - ItemBurnRules.STACK_JITTER_MIN);
-        double ratio = Mth.clamp(saveChance * jitter, 0.0D, 1.0D);
-        return Mth.clamp((int) Math.round(count * ratio), 1, count);
+        double ratio = Math.clamp(saveChance * jitter, 0.0D, 1.0D);
+        return Math.clamp((int) Math.round(count * ratio), 1, count);
     }
 
     /**

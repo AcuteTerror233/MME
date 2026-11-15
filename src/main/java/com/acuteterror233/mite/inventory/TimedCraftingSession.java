@@ -70,8 +70,8 @@ public final class TimedCraftingSession {
             switch (index) {
                 case SLOT_PROGRESS -> TimedCraftingSession.this.state[0] = value;
                 case SLOT_TOTAL -> TimedCraftingSession.this.state[1] = value;
-                case SLOT_ALLOW -> TimedCraftingSession.this.state[2] = Mth.clamp(value, 0, 1);
-                case SLOT_ACTIVE -> TimedCraftingSession.this.state[3] = Mth.clamp(value, 0, 1);
+                case SLOT_ALLOW -> TimedCraftingSession.this.state[2] = Math.clamp(value, 0, 1);
+                case SLOT_ACTIVE -> TimedCraftingSession.this.state[3] = Math.clamp(value, 0, 1);
             }
         }
 
@@ -273,7 +273,7 @@ public final class TimedCraftingSession {
 
     /** @return crafting progress as a fraction clamped to [0, 1]. */
     public double getCraftingTime() {
-        return Mth.clamp((double) this.state[SLOT_PROGRESS] / this.state[SLOT_TOTAL], 0, 1);
+        return Math.clamp((double) this.state[SLOT_PROGRESS] / this.state[SLOT_TOTAL], 0, 1);
     }
 
     /** @return the owning menu's result slot. */

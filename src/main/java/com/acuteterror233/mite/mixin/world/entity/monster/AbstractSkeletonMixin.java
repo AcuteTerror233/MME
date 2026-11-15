@@ -251,9 +251,9 @@ public abstract class AbstractSkeletonMixin extends Monster implements RangedAtt
                 double dy = aimY - arrowY;
                 double dz = aimZ - this.getZ();
                 double flightTicks = Math.sqrt(dx * dx + dy * dy + dz * dz) / ARROW_SPEED;
-                double leadX = Mth.clamp(velX * flightTicks * leadScale, -MAX_LEAD_OFFSET, MAX_LEAD_OFFSET);
-                double leadY = Mth.clamp(velY * flightTicks * leadScale, -MAX_LEAD_OFFSET, MAX_LEAD_OFFSET);
-                double leadZ = Mth.clamp(velZ * flightTicks * leadScale, -MAX_LEAD_OFFSET, MAX_LEAD_OFFSET);
+                double leadX = Math.clamp(velX * flightTicks * leadScale, -MAX_LEAD_OFFSET, MAX_LEAD_OFFSET);
+                double leadY = Math.clamp(velY * flightTicks * leadScale, -MAX_LEAD_OFFSET, MAX_LEAD_OFFSET);
+                double leadZ = Math.clamp(velZ * flightTicks * leadScale, -MAX_LEAD_OFFSET, MAX_LEAD_OFFSET);
                 aimX = target.getX() + leadX;
                 aimY = target.getY(0.3333333333333333) + leadY;
                 aimZ = target.getZ() + leadZ;

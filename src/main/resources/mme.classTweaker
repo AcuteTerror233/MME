@@ -16,8 +16,6 @@ accessible method net/minecraft/world/item/Items createBlockItemWithCustomItemNa
 accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$OreDrops
 accessible method net/minecraft/world/level/block/FireBlock setFlammable (Lnet/minecraft/world/level/block/Block;II)V
 accessible field net/minecraft/world/entity/monster/Creeper explosionRadius I
-accessible method net/minecraft/data/tags/VanillaBlockTagsProvider toIds (Lnet/minecraft/world/level/block/ColorCollection;)Lnet/minecraft/world/level/block/ColorCollection;
-accessible method net/minecraft/data/tags/VanillaBlockTagsProvider toIds (Lnet/minecraft/world/level/block/WeatheringCopperCollection;)Lnet/minecraft/world/level/block/WeatheringCopperCollection;
 accessible method net/minecraft/world/level/block/entity/BlockEntityTypes register (Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;[Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/block/entity/BlockEntityType;
 accessible field net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity items Lnet/minecraft/core/NonNullList;
 accessible method net/minecraft/world/level/storage/loot/providers/number/ints/ContextIntProviders cooking (Lnet/minecraft/core/HolderGetter;Lnet/minecraft/core/Holder$Reference;Lnet/minecraft/core/Holder$Reference;I)Lnet/minecraft/world/level/storage/loot/providers/number/ints/ContextIntProvider;
