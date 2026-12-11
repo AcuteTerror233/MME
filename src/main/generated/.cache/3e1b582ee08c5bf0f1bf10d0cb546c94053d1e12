@@ -1,4 +1,4 @@
-// 26.4-snapshot-8	-999999999-01-01T00:00:00	Might Makes Everything/mme_dynamic_registry
+// 26.4	-999999999-01-01T00:00:00	Might Makes Everything/mme_dynamic_registry
 3ff7430f3a560d748159becd9e29d5499c237b26 data/minecraft/villager_trade/armorer/1/emerald_iron_boots.json
 12b9f52e7cf58bff0b3f3d4a7c3cf27e86c5097a data/minecraft/villager_trade/armorer/1/emerald_iron_chestplate.json
 274d7f58a20bffed3deda5a51dcda85aa3e27ff1 data/minecraft/villager_trade/armorer/1/emerald_iron_helmet.json
@@ -872,7 +872,9 @@ b0a5b1188e66a5d4ddeb8f874c532e7ed0f97251 data/mme/villager_trade/weaponsmith/5/d
 9f6e8be160369a04c059d48682196ff97933fc65 data/mme/villager_trade/weaponsmith/5/diamond_mithril_sword.json
 fd80f1f92416f2be9f63cbc35f6f47c79e8e607a data/mme/worldgen/biome/deep_dark.json
 88844069329e141df387881229648ced5d91a32c data/mme/worldgen/biome/dripstone_caves.json
+aeb51098c5008a9727aa6c950d479da806a5dd1f data/mme/worldgen/biome/ice_caves.json
 248e71cf29546cb5cdafeb79195ca1bbbc1eb857 data/mme/worldgen/biome/lush_caves.json
+773b60240baacaab1d97242213e9809dd296177d data/mme/worldgen/biome/sulfur_caves.json
 20ae15b679d9db538be492d5127dc3a015948cc9 data/mme/worldgen/biome/underground.json
 b0353b2e7bc43ac3a12f7cc2fb912bef66112f80 data/mme/worldgen/feature/blue_berry_bush.json
 8cff0e22c8481e49b3d0d20dfb009ce4b7ba2a17 data/mme/worldgen/feature/ore_adamantium.json

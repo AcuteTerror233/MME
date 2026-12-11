@@ -14,7 +14,7 @@
           },
           {
             "type": "minecraft:match_block",
-            "blocks": "minecraft:wheat",
+            "blocks": "minecraft:potatoes",
             "state": {
               "disease_level": "0"
             }
@@ -51,7 +51,7 @@
           },
           {
             "type": "minecraft:match_block",
-            "blocks": "minecraft:wheat",
+            "blocks": "minecraft:potatoes",
             "state": {
               "disease_level": "0"
             }

@@ -14,7 +14,7 @@
           },
           {
             "type": "minecraft:match_block",
-            "blocks": "minecraft:wheat",
+            "blocks": "minecraft:beetroots",
             "state": {
               "disease_level": "0"
             }

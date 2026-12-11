@@ -1,9 +1,9 @@
-// 26.4-snapshot-8	-999999999-01-01T00:00:00	Might Makes Everything/minecraft:chest Loot Table
+// 26.4	-999999999-01-01T00:00:00	Might Makes Everything/minecraft:chest Loot Table
 14cf6dc9b3d7fdcb3a4a3a573e9042b262aae91c data/minecraft/loot_table/barrels/abandoned_camp_barrel.json
 33428e76536604c6582445a497da4c68f251940f data/minecraft/loot_table/chests/abandoned_camp_common_chest.json
 87ac9938ed6bafdd21b50ca45828c552ab232d7b data/minecraft/loot_table/chests/abandoned_camp_secret_chest.json
 bab7b5c8d84cab58cf51b1b0353e79089060a049 data/minecraft/loot_table/chests/abandoned_mineshaft.json
-b1d4fce8337384da2fc6add5084e1154c6c104fd data/minecraft/loot_table/chests/ancient_city.json
+76972a1e49eed61a24ebf5c2566c0d03ed553db2 data/minecraft/loot_table/chests/ancient_city.json
 7c1aab0eec52ed5372bc3422934089c2a9869879 data/minecraft/loot_table/chests/ancient_city_ice_box.json
 c9ffbcf35c695817c74a149a8b17c760af06fa19 data/minecraft/loot_table/chests/bastion_bridge.json
 77d7831855bd0b774e51b52be9a70ee2ecc24cc5 data/minecraft/loot_table/chests/bastion_hoglin_stable.json
@@ -12,7 +12,7 @@ e8e9d2320bcdc2da58ccb5d3003b7cb7aea463e5 data/minecraft/loot_table/chests/bastio
 59673aaa64d3b0413f38a08bdb62b6a8a205f8af data/minecraft/loot_table/chests/buried_treasure.json
 908725e4e94e73ef32b0252944bd35466ee4ffef data/minecraft/loot_table/chests/desert_pyramid.json
 901238af192f5d936413f77f0d5b799338236d7a data/minecraft/loot_table/chests/end_city_treasure.json
-b0fbc6c7bddb85861b7a2d0c782e8123de6205c5 data/minecraft/loot_table/chests/igloo_chest.json
+e8daa27b14bfabe5d7315f89334630c37c195cc2 data/minecraft/loot_table/chests/igloo_chest.json
 2825754620ceb551b27a5bc76778208fd72cbd7b data/minecraft/loot_table/chests/jungle_temple.json
 29d5ea309a383564ef537c7e2d5915fcb25a49ea data/minecraft/loot_table/chests/jungle_temple_dispenser.json
 ddedca3450d3797b7e09daca83d9ed3362fecf14 data/minecraft/loot_table/chests/nether_bridge.json

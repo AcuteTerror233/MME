@@ -198,12 +198,12 @@ public class MMEBlockLootTableProvider extends FabricBlockLootSubProvider {
                                         .add(LootItem.lootTableItem(Items.POTATO)
                                                 .apply(ApplyBonusCount.addBonusBinomialDistributionCount(enchantments.getOrThrow(MMEEnchantments.HARVESTING), (float) 5 / 18, 3))
                                         ).when(propertyCondition(blocks, Blocks.POTATOES, PotatoBlock.AGE, 7)
-                                                .and(propertyCondition(blocks, Blocks.WHEAT, MMEBlockStateProperties.DISEASE_LEVEL, 0)))
+                                                .and(propertyCondition(blocks, Blocks.POTATOES, MMEBlockStateProperties.DISEASE_LEVEL, 0)))
                         ).withPool(
                                 LootPool.lootPool()
                                         .add(LootItem.lootTableItem(Items.POISONOUS_POTATO).when(LootItemRandomChanceCondition.randomChance(0.02F)))
                                         .when(propertyCondition(blocks, Blocks.POTATOES, PotatoBlock.AGE, 7)
-                                                .and(propertyCondition(blocks, Blocks.WHEAT, MMEBlockStateProperties.DISEASE_LEVEL, 0)))
+                                                .and(propertyCondition(blocks, Blocks.POTATOES, MMEBlockStateProperties.DISEASE_LEVEL, 0)))
                         ).withPool(
                                 LootPool.lootPool()
                                         .add(LootItem.lootTableItem(Items.POTATO))
@@ -217,7 +217,7 @@ public class MMEBlockLootTableProvider extends FabricBlockLootSubProvider {
                                         .add(LootItem.lootTableItem(Items.CARROT)
                                                 .apply(ApplyBonusCount.addBonusBinomialDistributionCount(enchantments.getOrThrow(MMEEnchantments.HARVESTING), (float) 5 / 18, 3))
                                         ).when(propertyCondition(blocks, Blocks.CARROTS, CarrotBlock.AGE, 7)
-                                                .and(propertyCondition(blocks, Blocks.WHEAT, MMEBlockStateProperties.DISEASE_LEVEL, 0)))
+                                                .and(propertyCondition(blocks, Blocks.CARROTS, MMEBlockStateProperties.DISEASE_LEVEL, 0)))
                         ).withPool(
                                 LootPool.lootPool()
                                         .add(LootItem.lootTableItem(Items.CARROT))
@@ -231,7 +231,7 @@ public class MMEBlockLootTableProvider extends FabricBlockLootSubProvider {
                                         .add(LootItem.lootTableItem(Items.BEETROOT)
                                                 .apply(ApplyBonusCount.addBonusBinomialDistributionCount(enchantments.getOrThrow(MMEEnchantments.HARVESTING), (float) 5 / 18, 3))
                                         ).when(propertyCondition(blocks, Blocks.BEETROOTS, CropBlock.AGE, 3)
-                                                .and(propertyCondition(blocks, Blocks.WHEAT, MMEBlockStateProperties.DISEASE_LEVEL, 0)))
+                                                .and(propertyCondition(blocks, Blocks.BEETROOTS, MMEBlockStateProperties.DISEASE_LEVEL, 0)))
                         ).withPool(
                                 LootPool.lootPool()
                                         .add(LootItem.lootTableItem(Items.BEETROOT_SEEDS))

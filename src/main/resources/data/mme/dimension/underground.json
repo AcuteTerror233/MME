@@ -52,6 +52,30 @@
             "depth": 0,
             "offset": 0
           }
+        },
+        {
+          "biome": "mme:ice_caves",
+          "parameters": {
+            "temperature": -1,
+            "humidity": 0,
+            "continentalness": 0.5,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "mme:sulfur_caves",
+          "parameters": {
+            "temperature": 1,
+            "humidity": 0,
+            "continentalness": -0.5,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
         }
       ]
     },

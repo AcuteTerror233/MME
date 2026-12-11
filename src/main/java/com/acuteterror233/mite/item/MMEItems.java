@@ -15,6 +15,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -1400,77 +1401,77 @@ public class MMEItems {
     public static final Item GHOUL_SPAWN_EGG = register(
             MMEItemIds.GHOUL_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.GHOUL)
+            new Item.Properties().spawns(MMEEntityTypes.GHOUL).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item REVENANT_SPAWN_EGG = register(
             MMEItemIds.REVENANT_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.REVENANT)
+            new Item.Properties().spawns(MMEEntityTypes.REVENANT).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item ANCIENT_CORPSE_SPAWN_EGG = register(
             MMEItemIds.ANCIENT_CORPSE_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.ANCIENT_CORPSE)
+            new Item.Properties().spawns(MMEEntityTypes.ANCIENT_CORPSE).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item SKELETON_LORD_SPAWN_EGG = register(
             MMEItemIds.SKELETON_LORD_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.SKELETON_LORD)
+            new Item.Properties().spawns(MMEEntityTypes.SKELETON_LORD).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item ANCIENT_SKELETON_LORD_SPAWN_EGG = register(
             MMEItemIds.ANCIENT_SKELETON_LORD_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.ANCIENT_SKELETON_LORD)
+            new Item.Properties().spawns(MMEEntityTypes.ANCIENT_SKELETON_LORD).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item SHADOW_SPAWN_EGG = register(
             MMEItemIds.SHADOW_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.SHADOW)
+            new Item.Properties().spawns(MMEEntityTypes.SHADOW).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item WIGHT_SPAWN_EGG = register(
             MMEItemIds.WIGHT_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.WIGHT)
+            new Item.Properties().spawns(MMEEntityTypes.WIGHT).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item INVISIBLE_STALKER_SPAWN_EGG = register(
             MMEItemIds.INVISIBLE_STALKER_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.INVISIBLE_STALKER)
+            new Item.Properties().spawns(MMEEntityTypes.INVISIBLE_STALKER).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item DEMON_SPIDER_SPAWN_EGG = register(
             MMEItemIds.DEMON_SPIDER_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.DEMON_SPIDER)
+            new Item.Properties().spawns(MMEEntityTypes.DEMON_SPIDER).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item PHASE_SPIDER_SPAWN_EGG = register(
             MMEItemIds.PHASE_SPIDER_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.PHASE_SPIDER)
+            new Item.Properties().spawns(MMEEntityTypes.PHASE_SPIDER).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item INFERNAL_CREEPER_SPAWN_EGG = register(
             MMEItemIds.INFERNAL_CREEPER_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.INFERNAL_CREEPER)
+            new Item.Properties().spawns(MMEEntityTypes.INFERNAL_CREEPER).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item FIRE_ELEMENTAL_SPAWN_EGG = register(
             MMEItemIds.FIRE_ELEMENTAL_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.FIRE_ELEMENTAL)
+            new Item.Properties().spawns(MMEEntityTypes.FIRE_ELEMENTAL).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item VAMPIRE_BAT_SPAWN_EGG = register(
             MMEItemIds.VAMPIRE_BAT_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.VAMPIRE_BAT)
+            new Item.Properties().spawns(MMEEntityTypes.VAMPIRE_BAT).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item NIGHTWING_SPAWN_EGG = register(
             MMEItemIds.NIGHTWING_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.NIGHTWING)
+            new Item.Properties().spawns(MMEEntityTypes.NIGHTWING).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
     public static final Item GIANT_VAMPIRE_BAT_SPAWN_EGG = register(
             MMEItemIds.GIANT_VAMPIRE_BAT_SPAWN_EGG,
             SpawnEggItem::new,
-            new Item.Properties().spawnEgg(MMEEntityTypes.GIANT_VAMPIRE_BAT)
+            new Item.Properties().spawns(MMEEntityTypes.GIANT_VAMPIRE_BAT).dispensed(DispenseBehaviorIds.SPAWN_EGG)
     );
 
     /**

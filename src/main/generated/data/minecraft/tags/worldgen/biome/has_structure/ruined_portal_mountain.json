@@ -2,7 +2,9 @@
   "values": [
     "mme:deep_dark",
     "mme:dripstone_caves",
+    "mme:ice_caves",
     "mme:lush_caves",
+    "mme:sulfur_caves",
     "mme:underground"
   ]
 }

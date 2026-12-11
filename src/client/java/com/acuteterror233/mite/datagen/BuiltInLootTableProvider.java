@@ -41,6 +41,7 @@ import net.minecraft.world.level.storage.loot.functions.*;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LocationCheck;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import org.jspecify.annotations.NonNull;
@@ -708,6 +709,15 @@ public class BuiltInLootTableProvider extends SimpleFabricLootTableSubProvider {
                                 LootPool.lootPool()
                                         .setRolls(ContextIntProviders.exactly(1))
                                         .add(LootItem.lootTableItem(Items.GOLDEN_APPLE))
+                        )
+                        // 1.21.x+ vanilla addition: the igloo basement has a 30% chance to hold Flurry.
+                        // This table is a full vanilla override, so new vanilla entries must be mirrored here
+                        // by hand or the disc (and the jukebox playlist it feeds) never becomes obtainable.
+                        .withPool(
+                                LootPool.lootPool()
+                                        .setRolls(ContextIntProviders.exactly(1))
+                                        .add(LootItem.lootTableItem(Items.MUSIC_DISC_FLURRY))
+                                        .when(LootItemRandomChanceCondition.randomChance(0.3F))
                         )
 
         );
@@ -1415,6 +1425,9 @@ public class BuiltInLootTableProvider extends SimpleFabricLootTableSubProvider {
                                                         .apply(SetItemDamageFunction.setDamage(ContextFloatProviders.between(0.6F, 0.9F)))
                                                         .apply(EnchantWithLevelsFunction.enchantWithLevels(enchantments, ContextIntProviders.between(20, 39)))
                                         )
+                                        // Vanilla 1.21.x+ addition (weight 3): the only survival source of chiseled
+                                        // soulshale, which is the first block pointing at The Sift. Keep it in sync.
+                                        .add(LootItem.lootTableItem(Items.CHISELED_SOULSHALE).setWeight(3))
                                         .add(LootItem.lootTableItem(Items.ECHO_SHARD).setWeight(4).apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3))))
                                         .add(LootItem.lootTableItem(Items.DISC_FRAGMENT_5).setWeight(4).apply(SetItemCountFunction.setCount(ContextIntProviders.between(1, 3))))
                                         .add(

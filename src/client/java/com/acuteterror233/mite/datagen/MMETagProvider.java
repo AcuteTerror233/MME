@@ -15,7 +15,6 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.tags.VanillaBlockTagsProvider;
 import net.minecraft.references.BlockIds;
 import net.minecraft.references.BlockItemIds;
 import net.minecraft.references.ItemIds;
@@ -136,12 +135,16 @@ public class MMETagProvider {
             builder(BiomeTags.HAS_MINESHAFT)
                     .add(MMEBiomeKeys.DEEP_DARK)
                     .add(MMEBiomeKeys.DRIPSTONE_CAVES)
+                    .add(MMEBiomeKeys.ICE_CAVES)
                     .add(MMEBiomeKeys.LUSH_CAVES)
+                    .add(MMEBiomeKeys.SULFUR_CAVES)
                     .add(MMEBiomeKeys.UNDERGROUND);
             builder(BiomeTags.HAS_RUINED_PORTAL_MOUNTAIN)
                     .add(MMEBiomeKeys.DEEP_DARK)
                     .add(MMEBiomeKeys.DRIPSTONE_CAVES)
+                    .add(MMEBiomeKeys.ICE_CAVES)
                     .add(MMEBiomeKeys.LUSH_CAVES)
+                    .add(MMEBiomeKeys.SULFUR_CAVES)
                     .add(MMEBiomeKeys.UNDERGROUND);
         }
     }

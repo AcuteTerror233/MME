@@ -7,9 +7,11 @@ import net.minecraft.data.worldgen.BiomeDefaultFeatures;
 import net.minecraft.data.worldgen.Carvers;
 import net.minecraft.data.worldgen.biome.OverworldBiomes;
 import net.minecraft.data.worldgen.placement.CavePlacements;
+import net.minecraft.data.worldgen.placement.MiscOverworldPlacements;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
@@ -150,6 +152,97 @@ public class UndergroundBiomeCreator {
                 .downfall(0.4F)
                 .setAttribute(EnvironmentAttributes.SKY_COLOR, ARGB.vector3fFromRGB24(OverworldBiomes.calculateSkyColor(0.8F)))
                 .specialEffects(new BiomeSpecialEffects.Builder().waterColor(4159204).build())
+                .mobSpawnSettings(builder.build())
+                .generationSettings(lookupBackedBuilder
+                        .addCarver(Carvers.CAVE)
+                        .addCarver(Carvers.CAVE_EXTRA_UNDERGROUND)
+                        .addCarver(Carvers.CANYON)
+                        .build())
+                .build();
+    }
+    /**
+     * Ice caves variant (26.4 content): deepslate terrain decorated with packed-ice speleothems,
+     * icicles, ice crystals and brittle-ice crevasses, plus the MME monster table and the two
+     * vanilla cold-undead that fit the biome (stray, frostbite).
+     *
+     * <p>Only the decorations are taken from vanilla — the vanilla biome's bulk calcite/packed-ice
+     * fill comes from {@code minecraft:overworld}'s material rules, which the underground dimension
+     * does not use. Large icicles replace stone/deepslate as well, so the packed-ice body still
+     * forms inside MME deepslate.</p>
+     *
+     * @param featureLookup lookup for placed features added by the biome
+     * @param carverLookup  lookup for configured carvers added by the biome
+     * @return the built biome
+     */
+    public static Biome createIceCaves(HolderGetter<PlacedFeature> featureLookup, HolderGetter<WorldCarver> carverLookup){
+        BiomeGenerationSettings.Builder lookupBackedBuilder = new BiomeGenerationSettings.Builder(featureLookup, carverLookup);
+        MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
+        addDefaultOres(lookupBackedBuilder);
+        lookupBackedBuilder.addFeature(GenerationStep.Decoration.UNDERGROUND_STRUCTURES, UndergroundPlacedFeatures.UNDERGROUND_MONSTER_ROOM);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(lookupBackedBuilder);
+        BiomeDefaultFeatures.addDefaultMushrooms(lookupBackedBuilder);
+        BiomeDefaultFeatures.addDefaultSoftDisks(lookupBackedBuilder);
+        BiomeDefaultFeatures.addDefaultSprings(lookupBackedBuilder);
+        lookupBackedBuilder.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, CavePlacements.LARGE_ICICLE);
+        lookupBackedBuilder.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, CavePlacements.SNOW_LAYERS);
+        lookupBackedBuilder.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, CavePlacements.ICE_CRYSTALS);
+        lookupBackedBuilder.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, CavePlacements.ICICLE_CLUSTER);
+        lookupBackedBuilder.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, CavePlacements.ICE_CREVASSE);
+        BiomeDefaultFeatures.dripstoneCavesSpawns(builder);
+        addMonsters(builder);
+        builder.addSpawn(EntityTypes.STRAY, 10, UniformInt.of(4, 4));
+        builder.addSpawn(EntityTypes.FROSTBITE, 25, UniformInt.of(4, 4));
+        return new Biome.BiomeBuilder()
+                .hasPrecipitation(true)
+                .temperature(-0.5F)
+                .downfall(0.5F)
+                .setAttribute(EnvironmentAttributes.SKY_COLOR, ARGB.vector3fFromRGB24(0x7FA1FF))
+                .specialEffects(new BiomeSpecialEffects.Builder().waterColor(1332635).build())
+                .mobSpawnSettings(builder.build())
+                .generationSettings(lookupBackedBuilder
+                        .addCarver(Carvers.CAVE)
+                        .addCarver(Carvers.CAVE_EXTRA_UNDERGROUND)
+                        .addCarver(Carvers.CANYON)
+                        .build())
+                .build();
+    }
+    /**
+     * Sulfur caves variant (26.4 content): deepslate terrain with sulfur springs, sulfur pools and
+     * sulfur spikes, plus the MME monster table and the vanilla {@code sulfur_cube}.
+     *
+     * <p>Like {@link #createIceCaves} the bulk sulfur/cinnabar bands come from the dimension's own
+     * material rule ({@code mme:underground}), not from the vanilla biome, so only the decorations
+     * are shared. The vanilla feature placements use generic solid/air predicates, so they grow on
+     * deepslate without any extra block tag.</p>
+     *
+     * @param featureLookup lookup for placed features added by the biome
+     * @param carverLookup  lookup for configured carvers added by the biome
+     * @return the built biome
+     */
+    public static Biome createSulfurCaves(HolderGetter<PlacedFeature> featureLookup, HolderGetter<WorldCarver> carverLookup){
+        BiomeGenerationSettings.Builder lookupBackedBuilder = new BiomeGenerationSettings.Builder(featureLookup, carverLookup);
+        MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
+        addDefaultOres(lookupBackedBuilder);
+        lookupBackedBuilder.addFeature(GenerationStep.Decoration.UNDERGROUND_STRUCTURES, UndergroundPlacedFeatures.UNDERGROUND_MONSTER_ROOM);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(lookupBackedBuilder);
+        BiomeDefaultFeatures.addDefaultMushrooms(lookupBackedBuilder);
+        BiomeDefaultFeatures.addDefaultSoftDisks(lookupBackedBuilder);
+        BiomeDefaultFeatures.addDefaultSprings(lookupBackedBuilder);
+        lookupBackedBuilder.addFeature(GenerationStep.Decoration.LAKES, CavePlacements.ROOTED_SULFUR_SPRING);
+        lookupBackedBuilder.addFeature(GenerationStep.Decoration.LAKES, MiscOverworldPlacements.SULFUR_POOL);
+        lookupBackedBuilder.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, CavePlacements.SULFUR_SPIKE_CLUSTER);
+        lookupBackedBuilder.addFeature(GenerationStep.Decoration.UNDERGROUND_DECORATION, CavePlacements.SULFUR_SPIKE);
+        BiomeDefaultFeatures.dripstoneCavesSpawns(builder);
+        addMonsters(builder);
+        builder.addSpawn(EntityTypes.SULFUR_CUBE, 20, UniformInt.of(1, 3));
+        return new Biome.BiomeBuilder()
+                .hasPrecipitation(false)
+                .temperature(0.8F)
+                .downfall(0.4F)
+                .setAttribute(EnvironmentAttributes.SKY_COLOR, ARGB.vector3fFromRGB24(OverworldBiomes.calculateSkyColor(0.8F)))
+                .setAttribute(EnvironmentAttributes.FOG_COLOR, ARGB.vector3fFromRGB24(0x8CB831))
+                .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, ARGB.vector3fFromRGB24(0x17543C))
+                .specialEffects(new BiomeSpecialEffects.Builder().waterColor(0x34BF89).build())
                 .mobSpawnSettings(builder.build())
                 .generationSettings(lookupBackedBuilder
                         .addCarver(Carvers.CAVE)

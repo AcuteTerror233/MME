@@ -1,14 +1,14 @@
-// 26.4-snapshot-8	-999999999-01-01T00:00:00	Might Makes Everything/Block Loot Tables
+// 26.4	-999999999-01-01T00:00:00	Might Makes Everything/Block Loot Tables
 73d4872527a834d300fb1accd76c424a57b17a2d data/minecraft/loot_table/blocks/acacia_leaves.json
 39e01b55be6d1e25aa0f2d17ea07da02089d6945 data/minecraft/loot_table/blocks/acacia_log.json
 f4c087ba5b06c44625e458fa476cfe3101a8c1bb data/minecraft/loot_table/blocks/acacia_wood.json
 9362bc5ffc71fd3293249e729c54be37677010ac data/minecraft/loot_table/blocks/azalea_leaves.json
-7ca978d45e324b16fa8412ca77d516853d03ed76 data/minecraft/loot_table/blocks/beetroots.json
+b876098ca5725cff6d1ce0a7d88968fdad03ab02 data/minecraft/loot_table/blocks/beetroots.json
 cbf69a2578f7afb9fb64fe03b066bc3021db8124 data/minecraft/loot_table/blocks/birch_leaves.json
 52cdae89a8de4cb07a440a3e748d6e8495ae7691 data/minecraft/loot_table/blocks/birch_log.json
 0d57fbedca9ead9dc48cc0ce5406c6f3900da47b data/minecraft/loot_table/blocks/birch_wood.json
 692caab4131f9f09a9f42a72d540d3c6e7019f57 data/minecraft/loot_table/blocks/campfire.json
-887c8d1e34000fc4df8bedc4211aea7293e48c7b data/minecraft/loot_table/blocks/carrots.json
+4bff02b7f15bd565df5fe70be53960c74f21a9f7 data/minecraft/loot_table/blocks/carrots.json
 cbae7d188c168d4178d7fff7bec93c403325ede4 data/minecraft/loot_table/blocks/cherry_leaves.json
 66ba29479066aa89d88c513c4a8448f11b966609 data/minecraft/loot_table/blocks/cherry_log.json
 7493b3ec71187be115d193a1b9c49a1f0e0f1e8c data/minecraft/loot_table/blocks/cherry_wood.json
@@ -37,7 +37,7 @@ e6ef0fa7c827140ca8730d91da23a7da147e34c0 data/minecraft/loot_table/blocks/mangro
 829b8df97f9b25b0a670e551f995b3b57e12279f data/minecraft/loot_table/blocks/pale_oak_leaves.json
 21fb9054baff4c9305dc4e8c0ffe963c3ef9dee6 data/minecraft/loot_table/blocks/pale_oak_log.json
 566883a703b66d205a6d8875a4aa3703589a1d30 data/minecraft/loot_table/blocks/pale_oak_wood.json
-f19c093e800570cd0b21ce5e8e339d189c541f6c data/minecraft/loot_table/blocks/potatoes.json
+1a570e2b22fadd3592109cdd2471dec1dba058e5 data/minecraft/loot_table/blocks/potatoes.json
 6fa9b19c262c0161976adedb10df1120c78b8935 data/minecraft/loot_table/blocks/pumpkin_stem.json
 c957464a845ac04e85a32b6cb70d6be39b4038b3 data/minecraft/loot_table/blocks/raw_copper_block.json
 47ed023f804542c9d7cebf534cdce931b020393c data/minecraft/loot_table/blocks/raw_gold_block.json
